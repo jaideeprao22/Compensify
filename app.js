@@ -8,7 +8,7 @@
   var U = C._util;
   var lang = "en";
   try { lang = localStorage.getItem("compensify-lang") || "en"; } catch (e) {}
-  if (lang !== "hi") lang = "en";
+  lang = "en";
   var current = null;
   var values = {};
 
@@ -58,26 +58,6 @@
       copy2: "Copy escalation letter",
       ics: "Add reminder to my calendar",
       lang_note: ""
-    },
-    hi: {
-      badge: "मुफ़्त · साइन-अप नहीं · आपकी जानकारी आपके फ़ोन में ही · MIT License",
-      tagline: "भारत का पहला ओपन-सोर्स, सभी क्षेत्रों का मुआवज़ा चेकर",
-      intro: "जब बैंक, बीमा कंपनी, फंड हाउस, एयरलाइन, बिल्डर या टेलीकॉम कंपनी नियामक की तय समय-सीमा चूकती है या नियम तोड़ती है, तो उसे आपको पैसा देना होता है। क्या हुआ चुनें, तारीखें भरें — Compensify सही नियम के अनुसार राशि निकालता है और शिकायत पत्र तैयार करता है।",
-      pick: "क्या गलत हुआ?", back: "← सभी चेक", check: "आपका विवरण", result: "आपको क्या मिलना चाहिए",
-      owed: "आपको मिलना है", nothing: "अभी कुछ देय नहीं", days_ext: "दिन की अतिरिक्त वैधता",
-      fill: "राशि देखने के लिए ज़रूरी विवरण भरें।", how: "हिसाब कैसे लगाया", notes: "जानने योग्य", rule: "नियम",
-      open: "आधिकारिक स्रोत खोलें", steps: "दावा कैसे करें", letter: "आपका शिकायत पत्र", copy: "पत्र कॉपी करें", copied: "कॉपी हो गया",
-      edit: "भेजने से पहले [कोष्ठक] वाले हिस्से भरें।", verified: "आधिकारिक स्रोतों से नियम जाँचने की तारीख",
-      disclaimer: "Compensify जानकारी देता है, कानूनी सलाह नहीं। नियम बदलते हैं; दावा करने से पहले दिया गया स्रोत ज़रूर पढ़ें।",
-      released: "पहली रिलीज़ 6 दिसंबर 2026", license: "MIT License के तहत ओपन सोर्स", source_code: "सोर्स कोड",
-      late: "दिन की देरी", due: "समय-सीमा",
-      search: "खोजें: बैंक, उड़ान, PF, बीमा, बिजली…", none: "इस खोज से कोई चेक नहीं मिला।", mine: "मेरे सहेजे गए दावे",
-      save: "यह दावा इस फ़ोन में सहेजें", saved: "सहेजा गया", remove: "हटाएँ",
-      plan: "अगर वे भुगतान न करें: अगला कदम", sent: "शिकायत भेजने की तारीख", esc_from: "इस तारीख से ऊपर शिकायत कर सकते हैं",
-      esc_to: "किसे शिकायत करें", esc_now: "इंतज़ार की अवधि पूरी हो गई। आज ही ऊपर शिकायत कर सकते हैं।",
-      firm: "यह अवधि नियामक ने तय की है।", soft: "यह एक उचित अवधि है; कोई तय अवधि निर्धारित नहीं है।",
-      letter2: "आपका एस्केलेशन पत्र", copy2: "एस्केलेशन पत्र कॉपी करें", ics: "मेरे कैलेंडर में रिमाइंडर जोड़ें",
-      lang_note: "हिसाब का विवरण, नियम और शिकायत पत्र अंग्रेज़ी में रहते हैं — बैंक और बीमा कंपनियाँ अंग्रेज़ी पत्र स्वीकार करती हैं।"
     }
   };
   function t(k) { return (T[lang] && T[lang][k]) || T.en[k] || ""; }
@@ -233,7 +213,7 @@
     lastRes = res;
     var big;
     if (res.unitDays) big = el("div", { class: "big" }, [el("span", { class: "amt", text: String(res.unitDays) }), el("span", { class: "unit", text: t("days_ext") })]);
-    else if (res.amount > 0) big = el("div", { class: "big" }, [el("span", { class: "amt", text: U.inr(res.amount) }), el("span", { class: "unit", text: t("owed") + (res.pending ? " — " + (lang === "hi" ? "और बढ़ रहा है" : "and growing") : "") })]);
+    else if (res.amount > 0) big = el("div", { class: "big" }, [el("span", { class: "amt", text: U.inr(res.amount) }), el("span", { class: "unit", text: t("owed") + (res.pending ? " — " + "and growing" : "") })]);
     else big = el("div", { class: "big zero" }, [el("span", { class: "amt", text: res.info ? "—" : "₹0" }), el("span", { class: "unit", text: t("nothing") })]);
     out.appendChild(big);
     if (res.lateDays > 0) out.appendChild(el("p", { class: "pill", text: res.lateDays + " " + t("late") + (res.due ? " · " + t("due") + ": " + U.fmt(res.due) : "") }));
@@ -285,10 +265,8 @@
   /* ---------------- language + chrome ---------------- */
   function applyLang() {
     document.documentElement.lang = lang;
-    $("lang-hi").classList.toggle("on", lang === "hi");
     $("q").setAttribute("placeholder", t("search"));
     document.querySelectorAll("[data-t]").forEach(function (n) { n.textContent = t(n.getAttribute("data-t")); });
-    $("lang-en").classList.toggle("on", lang === "en");
     $("langnote").textContent = t("lang_note");
     $("langnote").hidden = !t("lang_note");
     $("verified-date").textContent = U.fmt(U.D(C.RULEBOOK_VERIFIED));
@@ -312,8 +290,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    $("lang-en").addEventListener("click", function () { setLang("en"); });
-    $("lang-hi").addEventListener("click", function () { setLang("hi"); });
     $("q").addEventListener("input", function () { query = $("q").value; if (!current) renderHome(); });
     $("sent").addEventListener("input", plan);
     $("sent").addEventListener("change", plan);
