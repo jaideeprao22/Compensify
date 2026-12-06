@@ -172,15 +172,15 @@
   /* ---------------- the rules ---------------- */
   // Payment-system turnaround times (RBI circular dated 20 Sep 2019, Annex)
   var PAYMENT_TYPES = {
-    atm:        { label: "ATM or micro-ATM: account debited, cash not dispensed", tat: 5, te: "ATM/మైక్రో-ATM: ఖాతా నుండి డబ్బు తగ్గింది, నగదు రాలేదు" },
-    upi_p2p:    { label: "UPI transfer: account debited, receiver not credited", tat: 1, te: "UPI బదిలీ: ఖాతా నుండి తగ్గింది, అవతలి వారికి జమ కాలేదు" },
-    upi_merch:  { label: "UPI payment to a shop or website: debited, no confirmation", tat: 5, te: "దుకాణం/వెబ్‌సైట్‌కు UPI చెల్లింపు: తగ్గింది, నిర్ధారణ రాలేదు" },
-    imps:       { label: "IMPS transfer: account debited, receiver not credited", tat: 1, te: "IMPS బదిలీ: ఖాతా నుండి తగ్గింది, అవతలి వారికి జమ కాలేదు" },
-    card_card:  { label: "Card-to-card transfer: debited, receiver not credited", tat: 1, te: "కార్డు నుండి కార్డుకు బదిలీ: జమ కాలేదు" },
-    card_pos:   { label: "Card at a shop (PoS), including cash at PoS: debited, no confirmation", tat: 5, te: "దుకాణంలో కార్డు (PoS): తగ్గింది, నిర్ధారణ రాలేదు" },
-    aeps:       { label: "AEPS (Aadhaar) payment: debited, no confirmation to merchant", tat: 5, te: "AEPS (ఆధార్) చెల్లింపు: తగ్గింది, నిర్ధారణ రాలేదు" },
-    nach:       { label: "NACH (auto-debit / ECS): delay in credit or reversal", tat: 1, te: "NACH (ఆటో-డెబిట్): జమ లేదా తిరిగి రావడంలో ఆలస్యం" },
-    ppi_onus:   { label: "Wallet (PPI) on-us payment: debited, not completed", tat: 1, te: "వాలెట్ (PPI) చెల్లింపు: తగ్గింది, పూర్తి కాలేదు" }
+    atm:        { label: "ATM or micro-ATM: account debited, cash not dispensed", tat: 5 },
+    upi_p2p:    { label: "UPI transfer: account debited, receiver not credited", tat: 1 },
+    upi_merch:  { label: "UPI payment to a shop or website: debited, no confirmation", tat: 5 },
+    imps:       { label: "IMPS transfer: account debited, receiver not credited", tat: 1 },
+    card_card:  { label: "Card-to-card transfer: debited, receiver not credited", tat: 1 },
+    card_pos:   { label: "Card at a shop (PoS), including cash at PoS: debited, no confirmation", tat: 5 },
+    aeps:       { label: "AEPS (Aadhaar) payment: debited, no confirmation to merchant", tat: 5 },
+    nach:       { label: "NACH (auto-debit / ECS): delay in credit or reversal", tat: 1 },
+    ppi_onus:   { label: "Wallet (PPI) on-us payment: debited, not completed", tat: 1 }
   };
 
 
@@ -196,17 +196,17 @@
   // kind: hours = fixed amount per case if the hour limit is missed; days = amount per day late;
   //       perhour = amount per hour late up to a cap; perweek = amount per week (or part) late.
   var POWER_LABELS = {
-    fuse: ["Fuse-off call not attended", "ఫ్యూజ్ పోయిన ఫిర్యాదు పట్టించుకోలేదు"],
-    line: ["Overhead line or cable breakdown not repaired", "ఓవర్‌హెడ్ లైన్ / కేబుల్ బ్రేక్‌డౌన్"],
-    ug: ["Underground cable breakdown not repaired", "భూగర్భ కేబుల్ బ్రేక్‌డౌన్"],
-    dt: ["Distribution transformer failure not replaced", "ట్రాన్స్‌ఫార్మర్ వైఫల్యం"],
-    sched: ["Scheduled outage longer than 12 hours", "షెడ్యూల్ కోత 12 గంటలకు మించింది"],
-    recon: ["Supply not reconnected after I paid the dues", "బకాయి చెల్లించినా సరఫరా పునరుద్ధరించలేదు"],
-    volt: ["Voltage problem not fixed (no network expansion needed)", "వోల్టేజ్ సమస్య పరిష్కరించలేదు"],
-    meter: ["Faulty meter (slow, fast or stuck) not inspected", "లోపభూయిష్ట మీటర్ తనిఖీ చేయలేదు"],
-    conn: ["New connection not released (from existing network)", "కొత్త కనెక్షన్ ఇవ్వలేదు"],
-    title: ["Change of name (title transfer) not done", "పేరు మార్పు చేయలేదు"],
-    shift: ["Meter or service line not shifted", "మీటర్ / సర్వీస్ లైన్ మార్చలేదు"]
+    fuse: ["Fuse-off call not attended"],
+    line: ["Overhead line or cable breakdown not repaired"],
+    ug: ["Underground cable breakdown not repaired"],
+    dt: ["Distribution transformer failure not replaced"],
+    sched: ["Scheduled outage longer than 12 hours"],
+    recon: ["Supply not reconnected after I paid the dues"],
+    volt: ["Voltage problem not fixed (no network expansion needed)"],
+    meter: ["Faulty meter (slow, fast or stuck) not inspected"],
+    conn: ["New connection not released (from existing network)"],
+    title: ["Change of name (title transfer) not done"],
+    shift: ["Meter or service line not shifted"]
   };
   var POWER_INPUT = { fuse: "h", line: "h", ug: "h", dt: "h", sched: "h", recon: "h", volt: "d", meter: "d", conn: "d", title: "d", shift: "d" };
   var POWER_BY = {
@@ -237,7 +237,7 @@
         conn: { kind: "perweek", u: 7, r: 15, single: 50 }
       } }
   };
-  var POWER_OPTS = Object.keys(POWER_LABELS).map(function (k) { return { value: k, label: POWER_LABELS[k][0], label_te: POWER_LABELS[k][1] }; });
+  var POWER_OPTS = Object.keys(POWER_LABELS).map(function (k) { return { value: k, label: POWER_LABELS[k][0] }; });
 
   var RULES = [
     /* 1 ---------------------------------------------------------------- */
@@ -253,7 +253,7 @@
       },
       escalate: ESC.rbi,
       fields: [
-        { id: "ptype", type: "select", label: "What happened?", options: Object.keys(PAYMENT_TYPES).map(function (k) { return { value: k, label: PAYMENT_TYPES[k].label, label_te: PAYMENT_TYPES[k].te }; }) },
+        { id: "ptype", type: "select", label: "What happened?", options: Object.keys(PAYMENT_TYPES).map(function (k) { return { value: k, label: PAYMENT_TYPES[k].label }; }) },
         { id: "txn", type: "date", label: "Transaction date", required: true },
         { id: "fixed", type: "date", label: "Date the money was reversed or credited (leave blank if still pending)" },
         { id: "amount", type: "number", label: "Transaction amount (₹, for your letter)" }
