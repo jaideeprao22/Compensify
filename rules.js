@@ -1475,6 +1475,192 @@
     return out.join("\n");
   }
 
+  /* ================= version 3: accidents, education, transfers, gratuity amount ================= */
+  ESC.mact = ["Hit-and-run: apply in Form I to the Claims Enquiry Officer (usually the Sub-Divisional Magistrate) of the area where the accident happened.", "Known vehicle: claim from the vehicle's insurer, or file before the Motor Accidents Claims Tribunal.", "Keep the FIR, post-mortem or injury report, and identity and bank documents ready."];
+  ESC.rct = ["File a claim application before the Railway Claims Tribunal bench for the area.", "Attach the ticket or other proof of travel, the police or railway report, and medical or post-mortem papers.", "Ex gratia relief paid by the Railways on the spot is separate and is not deducted."];
+  ESC.injury = ["Write to the employer with the accident date, wages and medical papers.", "If the employer does not pay within one month, apply to the competent authority (Commissioner for Employees' Compensation) of your area.", "Where the employee is covered by ESI, claim the ESI benefit instead."];
+  ESC.ugc = ["Apply in writing to the institution for the refund and keep the acknowledgement.", "If it is not refunded in 15 days, complain to the university and to the UGC through its student grievance portal on ugc.gov.in.", "You can also go to the consumer commission."];
+  esc("mact", "The Claims Enquiry Officer / Motor Accidents Claims Tribunal", 30);
+  esc("rct", "The Registrar, Railway Claims Tribunal", 30);
+  esc("injury", "The Competent Authority (Commissioner for Employees' Compensation)", 30, true);
+  esc("ugc", "The Secretary, University Grants Commission, New Delhi", 15, true);
+  var EC_FACTOR = [228.54,227.49,226.38,225.22,224.00,222.71,221.37,219.95,218.47,216.91,215.28,213.57,211.79,209.92,207.98,205.95,203.85,201.66,199.40,197.06,194.64,192.14,189.56,186.90,184.17,181.37,178.49,175.54,172.52,169.44,166.29,163.07,159.80,156.47,153.09,149.67,146.20,142.68,139.13,135.56,131.95,128.33,124.70,121.05,117.41,113.77,110.14,106.52,102.93,99.37];
+  function ecFactor(age) { age = Math.floor(age); if (age < 16) age = 16; if (age > 65) age = 65; return EC_FACTOR[age - 16]; }
+  var SOC_CODE = "https://www.indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf";
+
+  RULES.push(
+    {
+      id: "neft-delay", sector: "Banking & payments", regulator: "RBI",
+      title: "NEFT transfer credited or returned late",
+      blurb: "Repo rate + 2% a year for the days of delay",
+      source: { name: "RBI circulars DPSS (CO) EPPD No. 477/04.03.01/2010-11, 1 Sep 2010 and No. 1204/04.03.01/2011-12, 5 Jan 2012 — penal interest at the RBI LAF repo rate plus two per cent for delayed credit or return of NEFT transactions; RBI NEFT FAQ (credit expected within two hours of batch settlement)", url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=5976" },
+      escalate: ESC.rbi,
+      fields: [
+        { id: "amount", type: "number", label: "Amount of the transfer (₹)", required: true },
+        { id: "days", type: "number", label: "Days the credit or the return was delayed", required: true },
+        { id: "repo", type: "number", label: "RBI repo rate % on that date (see rbi.org.in)", required: true }
+      ],
+      compute: function (v) {
+        var a = num(v.amount), d = num(v.days), r = num(v.repo);
+        if (!(a > 0)) return { error: "Enter the amount." };
+        if (!(d > 0)) return { error: "Enter the days of delay." };
+        if (!(r > 0)) return { error: "Enter the repo rate." };
+        var i = round2(a * (r + 2) / 100 * d / 365);
+        return { amount: i, lateDays: d,
+          lines: ["Penal interest rate: repo " + r + "% + 2% = " + (r + 2) + "% a year", inr(a) + " × " + (r + 2) + "% × " + d + "/365 = " + inr(i)],
+          notes: ["The beneficiary should be credited within two hours of the batch settlement; if credit is not possible the money must be returned to the sender.", "RBI told banks to pay this on their own, without waiting for a claim, and not to avoid it by back-dating the credit."],
+          letter: { subject: "Penal interest for delayed credit / return of NEFT transaction", facts: ["An NEFT transfer of " + inr(a) + " was credited / returned " + d + " day(s) late. UTR: [number].", "RBI requires penal interest at the repo rate plus two per cent for the period of delay."], ask: "Please credit penal interest of " + inr(i) + "." } };
+      }
+    },
+    {
+      id: "road-accident", sector: "Accidents", regulator: "MV Act",
+      title: "Death or serious injury in a road accident",
+      blurb: "₹5 lakh / ₹2.5 lakh without proving fault; ₹2 lakh / ₹50,000 for hit-and-run",
+      source: { name: "Motor Vehicles Act, 1988, Section 164 (no-fault compensation) and Section 161 with the Compensation to Victims of Hit and Run Motor Accidents Scheme, 2022 (in force 1 April 2022)", url: "https://dmsouthwest.delhi.gov.in/hit-and-run-compensation-scheme/" },
+      escalate: ESC.mact,
+      fields: [
+        { id: "kind", type: "select", label: "The vehicle that caused it", options: [{ value: "known", label: "Is known (claim from its owner or insurer)" }, { value: "hit", label: "Could not be traced (hit-and-run)" }] },
+        { id: "harm", type: "select", label: "What happened to the victim", options: [{ value: "death", label: "Death" }, { value: "hurt", label: "Grievous hurt" }] }
+      ],
+      compute: function (v) {
+        var hit = v.kind === "hit", death = v.harm !== "hurt";
+        var amt = hit ? (death ? 200000 : 50000) : (death ? 500000 : 250000);
+        return { amount: amt,
+          lines: [(hit ? "Hit-and-run scheme: " : "Section 164, no proof of fault needed: ") + inr(amt) + " for " + (death ? "death" : "grievous hurt")],
+          notes: hit ? ["Paid from the Motor Vehicle Accident Fund. The police must tell victims about the scheme within one month.", "Any amount already paid for cashless treatment under Section 162 is deducted."] : ["You do not have to prove that the driver or owner was at fault.", "A larger amount based on age and income can be claimed before the Motor Accidents Claims Tribunal by proving fault; this fixed sum is the floor, not the ceiling."],
+          letter: { subject: "Claim for compensation — " + (hit ? "hit-and-run motor accident (Scheme of 2022)" : "Section 164, Motor Vehicles Act 1988"), facts: ["The accident took place on [date] at [place]. FIR number: [number].", "It resulted in " + (death ? "the death of [name]" : "grievous hurt to me") + "."], ask: "Please pay the fixed compensation of " + inr(amt) + "." } };
+      }
+    },
+    {
+      id: "rail-accident", sector: "Accidents", regulator: "Railways Act",
+      title: "Death or injury in a train accident or untoward incident",
+      blurb: "₹8 lakh for death; ₹64,000 to ₹8 lakh for injuries",
+      source: { name: "Railways Act, 1989, Sections 124 and 124A with the Railway Accidents and Untoward Incidents (Compensation) Rules, 1990, Schedule (as amended with effect from 1 January 2017)", url: "https://future.indiankanoon.org/doc/90797062/" },
+      escalate: ESC.rct,
+      fields: [{ id: "harm", type: "select", label: "What happened to the passenger", options: [{ value: "death", label: "Death" }, { value: "major", label: "Loss of both hands, or another injury listed at ₹8 lakh in the Schedule" }, { value: "other", label: "Another injury listed in the Schedule" }] }],
+      compute: function (v) {
+        if (v.harm === "other") return { amount: 0, info: true, lines: ["The Schedule fixes an amount for each listed injury, from ₹64,000 to ₹8,00,000.", "Find your injury in the Schedule (link below) to get the exact figure."], notes: ["For an injury that is not listed, the Tribunal fixes a reasonable amount."] };
+        return { amount: 800000, lines: ["Schedule amount: " + inr(800000)],
+          notes: ["Covers passengers with a valid ticket, including platform-ticket holders, and applies whether or not the Railways were at fault.", "Untoward incidents include falling from a train, and violent attacks, robbery or rioting on a train or at a station."],
+          letter: { subject: "Claim for compensation under Section 124 / 124A, Railways Act 1989", facts: ["The incident took place on [date] at [station / between stations] on train [number].", "The passenger held a valid ticket: [PNR / ticket number]."], ask: "Please award compensation of " + inr(800000) + " as fixed in the Schedule." } };
+      }
+    },
+    {
+      id: "work-injury", sector: "Accidents", regulator: "Labour law",
+      title: "Death or disablement from an accident at work",
+      blurb: "50% or 60% of monthly wages × an age factor",
+      source: { name: "Code on Social Security, 2020, Chapter VII, Sections 76 and 77 and the Sixth Schedule (in force 21 November 2025; earlier the Employees' Compensation Act, 1923)", url: SOC_CODE },
+      escalate: ESC.injury,
+      fields: [
+        { id: "harm", type: "select", label: "Result of the accident", options: [{ value: "death", label: "Death" }, { value: "total", label: "Permanent total disablement" }, { value: "partial", label: "Permanent partial disablement" }] },
+        { id: "wages", type: "number", label: "Monthly wages (₹)", required: true },
+        { id: "age", type: "number", label: "Age at last birthday (completed years)", required: true },
+        { id: "pct", showIf: function (v) { return v.harm === "partial"; }, type: "number", label: "Loss of earning capacity % (from the Schedule or the doctor's assessment)", required: true }
+      ],
+      compute: function (v) {
+        var w = num(v.wages), age = num(v.age);
+        if (!(w > 0)) return { error: "Enter the monthly wages." };
+        if (!(age > 0)) return { error: "Enter the age." };
+        var f = ecFactor(age), share = v.harm === "death" ? 0.5 : 0.6;
+        var amt = round2(share * w * f), lines = [(share * 100) + "% of " + inr(w) + " × factor " + f.toFixed(2) + " (age " + Math.floor(age) + ") = " + inr(amt)];
+        if (v.harm === "partial") { var p = num(v.pct); if (!(p > 0 && p <= 100)) return { error: "Enter the loss of earning capacity (1 to 100)." }; amt = round2(amt * p / 100); lines.push("× " + p + "% loss of earning capacity = " + inr(amt)); }
+        var notes = ["The Central Government may notify the monthly wage to be used and a higher minimum amount; under the earlier law wages were counted only up to ₹15,000 a month. Check the current notification.", "If the employer does not pay within one month, the authority can add interest and damages of up to 50% of the arrears.", "Medical expenses for the injury are reimbursed separately."];
+        if (v.harm === "death") notes.unshift("Funeral expenses of at least ₹15,000 are payable in addition.");
+        return { amount: amt, lines: lines, notes: notes,
+          letter: { subject: "Claim for employees' compensation — Section 76, Code on Social Security 2020", facts: ["The accident arose out of and in the course of employment on [date] at [workplace].", "Monthly wages were " + inr(w) + " and the employee's age was " + Math.floor(age) + " years."], ask: "Please pay compensation of " + inr(amt) + (v.harm === "death" ? ", plus funeral expenses" : "") + "." } };
+      }
+    },
+    {
+      id: "gratuity-amount", sector: "Employment", regulator: "Labour law",
+      title: "How much gratuity am I owed?",
+      blurb: "15 days' wages for every year of service",
+      source: { name: "Code on Social Security, 2020, Section 53 (in force 21 November 2025; earlier the Payment of Gratuity Act, 1972, Section 4)", url: SOC_CODE },
+      escalate: ESC.labour,
+      fields: [
+        { id: "kind", type: "select", label: "How the job ended", options: [{ value: "reg", label: "Resignation, retirement or superannuation" }, { value: "fte", label: "A fixed-term contract ended" }, { value: "dd", label: "Death or disablement" }] },
+        { id: "wages", type: "number", label: "Last monthly wages: basic pay + dearness allowance (₹)", required: true },
+        { id: "years", type: "number", label: "Completed years of service", required: true },
+        { id: "months", type: "number", label: "Extra months beyond those years" }
+      ],
+      compute: function (v) {
+        var w = num(v.wages), y = Math.floor(num(v.years)), m = num(v.months);
+        if (!(w > 0)) return { error: "Enter the last monthly wages." };
+        if (!(num(v.years) >= 0) || v.years === "" || v.years == null) return { error: "Enter the years of service." };
+        if (!(m > 0)) m = 0;
+        var cap = 2000000, notes = [], lines = [], g;
+        if (v.kind === "reg" && y < 5) return { amount: 0, lines: ["Gratuity on resignation or retirement needs at least 5 years of continuous service (3 years for working journalists)."], notes: ["The 5-year condition does not apply on death, disablement, or the end of a fixed-term contract."] };
+        if (v.kind === "reg") { var yrs = y + (m > 6 ? 1 : 0); g = w * 15 / 26 * yrs; lines.push("Years counted: " + yrs + (m > 6 ? " (a part-year of more than six months counts as a full year)" : "")); lines.push(inr(w) + " × 15/26 × " + yrs + " = " + inr(g)); }
+        else { var t = y + m / 12; g = w * 15 / 26 * t; lines.push("Paid in proportion to service: " + y + " years " + m + " months"); lines.push(inr(w) + " × 15/26 × " + t.toFixed(2) + " = " + inr(g)); }
+        g = round2(g);
+        if (g > cap) { lines.push("Limited to the notified ceiling of " + inr(cap)); g = cap; }
+        notes.push("The ceiling is notified by the Central Government; ₹20 lakh is the last figure we could confirm. Your employer may pay more under its own scheme.", "It must be paid within 30 days. If it is late, use the 'Gratuity not paid within 30 days' check for the interest.", "Employees in a seasonal establishment get 7 days' wages for each season instead.");
+        return { amount: g, lines: lines, notes: notes,
+          letter: { subject: "Payment of gratuity — Section 53, Code on Social Security 2020", facts: ["My employment ended on [date] after " + y + " years" + (m ? " and " + m + " months" : "") + " of continuous service.", "My last drawn monthly wages were " + inr(w) + "."], ask: "Please pay gratuity of " + inr(g) + " within 30 days." } };
+      }
+    },
+    {
+      id: "fee-refund", sector: "Education", regulator: "UGC",
+      title: "College refused to refund fees after I withdrew admission",
+      blurb: "Full refund up to 30 September; at most ₹1,000 cut in October",
+      source: { name: "UGC Fee Refund Policy, D.O. No. F.12-5/2024(FNT/NET)-FeeNivaran dated 27 October 2025 (continues for later sessions until replaced), read with the UGC notification of October 2018 on Refund of Fees and Non-Retention of Original Certificates", url: "https://gsv.ac.in/wp-content/uploads/2026/08/GSV_Withdrawal-and-Fee-Refund-Policy-2026-27.pdf" },
+      escalate: ESC.ugc,
+      fields: [
+        { id: "fee", type: "number", label: "Fees paid (₹)", required: true },
+        { id: "withdrew", type: "date", label: "Date you cancelled or withdrew", required: true },
+        { id: "late", type: "check", label: "My course's admissions stayed open after 31 October" },
+        { id: "last", showIf: function (v) { return !!v.late; }, type: "date", label: "Formally notified last date of admission" }
+      ],
+      compute: function (v) {
+        var fee = num(v.fee), w = D(v.withdrew);
+        if (!(fee > 0)) return { error: "Enter the fees paid." };
+        if (!w) return { error: "Enter the date you withdrew." };
+        var y = w.getUTCFullYear() - (w.getUTCMonth() < 3 ? 1 : 0);
+        var c1 = D(y + "-09-30"), c2 = D(y + "-10-31");
+        var refund, lines = [], notes = ["The refund must be made within 15 days of your written request.", "The institution must also return your original certificates; it cannot hold them back.", "This is UGC policy for universities and colleges under it; some professional courses have their own regulator's rules."];
+        if (w <= c1) { refund = fee; lines.push("Withdrawn on or before " + fmt(c1) + ": full refund."); }
+        else if (w <= c2) { refund = Math.max(0, fee - 1000); lines.push("Withdrawn between 1 and 31 October: refund after a processing fee of at most ₹1,000."); lines.push(inr(fee) + " − " + inr(1000) + " = " + inr(refund)); }
+        else {
+          var L = v.late ? D(v.last) : null;
+          if (!L) return { amount: 0, info: true, lines: ["After 31 October the refund depends on the formally notified last date of admission.", "Tick the box above and enter that date."], notes: notes };
+          var before = diffDays(w, L), pct = before >= 15 ? 100 : before >= 0 ? 90 : -before <= 15 ? 80 : -before <= 30 ? 50 : 0;
+          refund = round2(fee * pct / 100);
+          lines.push(before >= 0 ? "Withdrawn " + before + " day(s) before the last date of admission" : "Withdrawn " + (-before) + " day(s) after the last date of admission");
+          lines.push("Refund slab: " + pct + "% of " + inr(fee) + " = " + inr(refund));
+          notes.unshift("Slabs: 100% (15 days or more before the last date), 90% (less than 15 days before), 80% (up to 15 days after), 50% (16 to 30 days after), nil after that. On the 100% slab the institution may keep a small processing charge.");
+        }
+        return { amount: refund, lines: lines, notes: notes,
+          letter: { subject: "Refund of fees on withdrawal of admission — UGC Fee Refund Policy", facts: ["I paid fees of " + inr(fee) + " for admission to [course].", "I cancelled / withdrew my admission in writing on " + fmt(w) + "."], ask: "Please refund " + inr(refund) + " within 15 days and return my original certificates." } };
+      }
+    }
+  );
+
+  /* ---------------- third stage: consumer commission ---------------- */
+  var CONSUMER_SECTORS = ["Banking & payments", "Insurance", "Air travel", "Housing", "Electricity", "Telecom", "Education"];
+  var CC_FEES = [[500000, 0], [1000000, 200], [2000000, 400], [5000000, 1000], [10000000, 2000], [20000000, 2500], [40000000, 3000], [60000000, 4000], [80000000, 5000], [100000000, 6000], [Infinity, 7500]];
+  function consumerForum(paid) {
+    paid = num(paid);
+    if (!(paid > 0)) return null;
+    var fee = 0; for (var i = 0; i < CC_FEES.length; i++) if (paid <= CC_FEES[i][0]) { fee = CC_FEES[i][1]; break; }
+    return { fee: fee, forum: paid <= 5000000 ? "District Consumer Disputes Redressal Commission" : paid <= 20000000 ? "State Consumer Disputes Redressal Commission" : "National Consumer Disputes Redressal Commission",
+      source: "Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules, 2021 and the fee table in Rule 7 as substituted by G.S.R. 606(E) of 17 August 2023" };
+  }
+  function buildConsumerComplaint(rule, result, paid) {
+    var f = consumerForum(paid);
+    if (!f || !result || !result.letter) return "";
+    var L = result.letter, out = ["BEFORE THE " + f.forum.toUpperCase() + ", [DISTRICT / STATE]", "", "Consumer Complaint No. ____ of " + today().getUTCFullYear(), "", "[Your name, address] ... Complainant", "versus", "[Name and address of the bank / insurer / company] ... Opposite Party", "",
+      "COMPLAINT UNDER SECTION 35 OF THE CONSUMER PROTECTION ACT, 2019", "",
+      "1. The complainant paid " + inr(num(paid)) + " as consideration to the opposite party for [service]."];
+    L.facts.forEach(function (x, i) { out.push((i + 2) + ". " + x); });
+    var n = L.facts.length + 2;
+    out.push(n + ". The opposite party is bound by: " + (result.source || rule.source).name + ". Its failure is a deficiency in service.");
+    out.push((n + 1) + ". The complainant wrote to the opposite party on [date] and to " + (rule.escalate.to || "the regulator") + " on [date], without relief.");
+    out.push((n + 2) + ". This Commission has jurisdiction: the consideration paid is " + inr(num(paid)) + " and the opposite party works for gain at [place]. The complaint is within two years of the cause of action.");
+    out.push("", "PRAYER: Direct the opposite party to pay " + inr(result.amount) + " with interest, compensation for harassment, and the costs of this complaint.", "",
+      "Fee payable: " + (f.fee ? inr(f.fee) : "nil") + ". File online at e-jagriti.gov.in or at the Commission's office, with an affidavit and copies of all documents.", "", "Place: [ ]    Date: " + fmt(today()), "[Signature of complainant]");
+    return out.join("\n");
+  }
+  function isConsumer(rule) { return CONSUMER_SECTORS.indexOf(rule.sector) >= 0; }
+
   /* ---------------- second stage: when to escalate, and the letter ---------------- */
   function escalationDate(rule, sent) {
     var d = D(sent);
@@ -1514,6 +1700,9 @@
     buildEscalation: buildEscalation,
     escalationDate: escalationDate,
     buildICS: buildICS,
+    consumerForum: consumerForum,
+    buildConsumerComplaint: buildConsumerComplaint,
+    isConsumer: isConsumer,
     _util: { monthsOrPart: monthsOrPart, D: D, iso: iso, fmt: fmt, addDays: addDays, diffDays: diffDays, addWorkingDays: addWorkingDays, parseHolidays: parseHolidays, inr: inr, today: today }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;

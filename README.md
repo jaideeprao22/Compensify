@@ -14,6 +14,14 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 
 **First released: 6 December 2026** · Author: Dr. Jaideep Rao M. (ORCID [0009-0003-7421-8280](https://orcid.org/0009-0003-7421-8280))
 
+## New in version 3.0.0
+
+- **28 checks** (was 22). New: road accidents (no-fault and hit-and-run), railway accidents, accidents at work, late NEFT transfers, how much gratuity you are owed, and college fee refunds.
+- **Find what I am owed**: tick what happened to you and see only the checks that apply.
+- **Consumer commission stage**: which commission to file in, the filing fee, and a complaint draft.
+- **Many invoices at once** for small businesses: paste a list and get the total interest owed.
+- **Open rulebook**: `rules.json` lists every rule with its official source, free to reuse under the MIT License.
+
 ## New in version 2.0.0
 
 - **22 checks** (was 16). New: fraud or unauthorised transactions, bank locker loss, gratuity, government pension delay, company dividend, airline baggage, and insurance maturity and cashless-discharge rules.

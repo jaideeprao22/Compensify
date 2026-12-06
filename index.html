@@ -83,7 +83,10 @@
   #stage2 { margin-top: 14px; }
   .langs button { white-space: nowrap; }
   @media (max-width: 480px) { .langs button { padding: 6px 8px; font-size: 13px; } .brand b { font-size: 19px; } }
-  #letter, #letter2 { width: 100%; min-height: 300px; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid #cdd3df; border-radius: 8px; padding: 12px; resize: vertical; color: var(--ink); }
+  #stage3 { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+  #wiz { margin: 12px 0; } #wizbtn, #wizclear { margin: 8px 8px 4px 0; }
+  #bulkin { width: 100%; min-height: 110px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; border: 1px solid #cdd3df; border-radius: 8px; padding: 10px; margin: 6px 0 10px; }
+  #letter, #letter2, #letter3 { width: 100%; min-height: 300px; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid #cdd3df; border-radius: 8px; padding: 12px; resize: vertical; color: var(--ink); }
   .lrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .lrow h3 { margin: 0; font-size: 15px; color: var(--mute); text-transform: uppercase; letter-spacing: .7px; }
   .btn { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font: inherit; font-size: 14px; cursor: pointer; }
@@ -118,6 +121,9 @@
     <h2 data-t="pick"></h2>
     <input id="q" type="search" autocomplete="off" aria-label="Search">
     <p id="nomatch" class="muted" data-t="none" hidden></p>
+    <button id="wizbtn" class="btn ghost" type="button" data-t="wiz"></button>
+    <button id="wizclear" class="btn ghost" type="button" data-t="wiz_clear" hidden></button>
+    <div id="wiz" class="panel" hidden><p class="hint" data-t="wiz_help"></p><div id="wizlist"></div></div>
     <div id="claims" hidden></div>
     <div id="grid"></div>
   </section>
@@ -133,6 +139,13 @@
       <div class="panel">
         <h3 data-t="check"></h3>
         <form id="form" onsubmit="return false" autocomplete="off"></form>
+        <div id="bulk" class="plan" hidden>
+          <h3 data-t="bulk"></h3>
+          <p class="hint" data-t="bulk_help"></p>
+          <textarea id="bulkin" spellcheck="false" aria-label="Invoices" placeholder="250000, 2026-08-01, 2026-11-20, 30"></textarea>
+          <button id="bulkgo" class="btn" type="button" data-t="bulk_go"></button>
+          <div id="bulkout"></div>
+        </div>
       </div>
       <div class="panel">
         <h3 data-t="result"></h3>
@@ -153,6 +166,16 @@
               <textarea id="letter2" spellcheck="false" aria-label="Escalation letter"></textarea>
               <button id="ics" class="btn ghost" type="button" data-t="ics"></button>
             </div>
+            <div id="stage3" hidden>
+              <h3 data-t="stage3"></h3>
+              <label class="lab" for="paid" data-t="paid"></label>
+              <input id="paid" type="number" min="0" step="any" inputmode="decimal">
+              <div id="s3out"></div>
+              <div id="s3letter" hidden>
+                <div class="lrow"><h3 data-t="letter3"></h3><button id="copy3" class="btn" type="button" data-t="copy3"></button></div>
+                <textarea id="letter3" spellcheck="false" aria-label="Consumer complaint"></textarea>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -164,7 +187,7 @@
   <div class="wrap">
     <p><span class="mit">MIT License</span><span data-t="license"></span> · © 2026 Dr. Jaideep Rao M. · <span data-t="released"></span></p>
     <p><span data-t="verified"></span>: <span id="verified-date"></span>. <span data-t="disclaimer"></span></p>
-    <p><a href="https://github.com/jaideeprao22/Compensify" target="_blank" rel="noopener"><span data-t="source_code"></span> ↗</a></p>
+    <p><a href="https://github.com/jaideeprao22/Compensify" target="_blank" rel="noopener"><span data-t="source_code"></span> ↗</a> · <a href="rules.json" target="_blank" rel="noopener"><span data-t="rulebook"></span> ↗</a></p>
   </div>
 </footer>
 
