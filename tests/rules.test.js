@@ -1,0 +1,109 @@
+// Run with: node tests/rules.test.js
+// Every expected value below is worked out by hand from the rule text.
+"use strict";
+var C = require("../rules.js");
+var U = C._util;
+var pass = 0, fail = 0;
+function rule(id) { return C.RULES.filter(function (r) { return r.id === id; })[0]; }
+function eq(name, got, want) {
+  var ok = Math.abs(got - want) < 0.01;
+  if (ok) pass++; else { fail++; console.log("FAIL " + name + ": got " + got + ", want " + want); }
+}
+function is(name, cond) { if (cond) pass++; else { fail++; console.log("FAIL " + name); } }
+
+// --- date helpers
+eq("diffDays", U.diffDays(U.D("2026-12-01"), U.D("2026-12-06")), 5);
+// 2026-12-12 is the 2nd Saturday, 2026-12-13 Sunday. 7 bank working days from Wed 2026-12-09:
+// 10 Th,11 F,(12 Sat2 off),(13 Sun off),14 M,15 Tu,16 W,17 Th,18 F -> 7th = 18 Dec
+is("bank working days", U.iso(U.addWorkingDays(U.D("2026-12-09"), 7, "bank", {})) === "2026-12-18");
+// 1st Saturday counts as a bank working day: from Thu 2026-12-03 -> 4 F, 5 Sat(1st, working) ...
+is("1st Saturday works", U.iso(U.addWorkingDays(U.D("2026-12-03"), 2, "bank", {})) === "2026-12-05");
+// market: 3 working days from Fri 2026-12-04 -> Mon 7, Tue 8, Wed 9
+is("market working days", U.iso(U.addWorkingDays(U.D("2026-12-04"), 3, "market", {})) === "2026-12-09");
+is("holiday skipped", U.iso(U.addWorkingDays(U.D("2026-12-04"), 3, "market", U.parseHolidays("2026-12-08"))) === "2026-12-10");
+is("inr format", U.inr(1234567) === "₹12,34,567");
+
+// --- failed payment: ATM T+5, reversed on day 12 -> late 7 days -> ₹700
+var r = rule("failed-payment").compute({ ptype: "atm", txn: "2026-11-01", fixed: "2026-11-13" });
+eq("ATM late days", r.lateDays, 7); eq("ATM amount", r.amount, 700);
+r = rule("failed-payment").compute({ ptype: "upi_p2p", txn: "2026-11-01", fixed: "2026-11-02" });
+eq("UPI on time", r.amount, 0);
+r = rule("failed-payment").compute({ ptype: "upi_p2p", txn: "2026-11-01", fixed: "2026-11-05" });
+eq("UPI 3 days late", r.amount, 300);
+
+// --- property documents: repaid 1 Jan 2026, due 31 Jan, released 10 Feb -> 10 days -> ₹50,000
+r = rule("property-documents").compute({ repaid: "2026-01-01", released: "2026-02-10" });
+eq("docs amount", r.amount, 50000);
+r = rule("property-documents").compute({ repaid: "2026-01-01", released: "2026-03-12", lost: true });
+eq("docs lost (60 days)", r.amount, 50000);
+is("docs pre-Dec-2023 rejected", !!rule("property-documents").compute({ repaid: "2023-10-01", released: "2023-12-20" }).error);
+
+// --- card closure: request Wed 9 Dec 2026 -> due 18 Dec; closed 28 Dec -> 10 days -> ₹5,000
+r = rule("card-closure").compute({ req: "2026-12-09", closed: "2026-12-28" });
+eq("card closure", r.amount, 5000);
+
+// --- credit report: filed 1 Oct, due 31 Oct, resolved 15 Nov -> 15 days -> ₹1,500
+r = rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" });
+eq("credit report", r.amount, 1500);
+
+// --- insurance (health 30-day): intimation 1 Jun, last doc 10 Jun, due 10 Jul, paid 30 Jul
+// interest from 1 Jun to 30 Jul = 59 days at 8.25% on 2,00,000 = 2,667.12
+r = rule("insurance-claim").compute({ kind: "health", amount: "200000", intimation: "2026-06-01", clock: "2026-06-10", paid: "2026-07-30", rate: "6.25" });
+eq("health interest", r.amount, 200000 * 0.0825 * 59 / 365);
+r = rule("insurance-claim").compute({ kind: "health", amount: "200000", intimation: "2026-06-01", clock: "2026-06-10", paid: "2026-07-05", rate: "6.25" });
+eq("health on time", r.amount, 0);
+// 15-day clock makes the same payment late: due 25 Jun, paid 5 Jul -> 34 days interest
+r = rule("insurance-claim").compute({ kind: "health", short: true, amount: "200000", intimation: "2026-06-01", clock: "2026-06-10", paid: "2026-07-05", rate: "6.25" });
+eq("health 15-day", r.amount, 200000 * 0.0825 * 34 / 365);
+// life, no investigation: due 16 Jun, paid 20 Jun -> 19 days
+r = rule("insurance-claim").compute({ kind: "life", amount: "1000000", intimation: "2026-06-01", paid: "2026-06-20", rate: "6.25" });
+eq("life interest", r.amount, 1000000 * 0.0825 * 19 / 365);
+
+// --- MF redemption: Fri 4 Dec 2026 -> due Wed 9 Dec; paid Mon 14 Dec -> 5 days at 15% on 1,00,000
+r = rule("mf-redemption").compute({ kind: "red", start: "2026-12-04", amount: "100000", paid: "2026-12-14" });
+eq("MF interest", r.amount, 100000 * 0.15 * 5 / 365);
+
+// --- IPO: close Mon 7 Dec 2026, due Wed 9 Dec, unblocked Mon 14 Dec -> 5 days
+// small amount: 15% of 15,000 /365 = 6.16/day < 100 -> ₹500
+r = rule("ipo-unblock").compute({ close: "2026-12-07", amount: "15000", unblocked: "2026-12-14" });
+eq("IPO floor", r.amount, 500);
+// large amount: 15% of 5,00,000 /365 = 205.48/day -> 1,027.40
+r = rule("ipo-unblock").compute({ close: "2026-12-07", amount: "500000", unblocked: "2026-12-14" });
+eq("IPO 15%", r.amount, 500000 * 0.15 / 365 * 5);
+
+// --- flight
+var f = rule("flight");
+eq("cancel short flight capped", f.compute({ scen: "cancel", fare: "8000", block: "1" }).amount, 5000);
+eq("cancel cheap fare", f.compute({ scen: "cancel", fare: "3500", block: "3" }).amount, 3500);
+eq("cancel medium", f.compute({ scen: "cancel", fare: "9000", block: "2" }).amount, 7500);
+eq("cancel force majeure", f.compute({ scen: "cancel", fare: "9000", block: "2", fm: true }).amount, 0);
+eq("denied 1h", f.compute({ scen: "denied", fare: "6000", alt: "1h" }).amount, 0);
+eq("denied 24h", f.compute({ scen: "denied", fare: "4000", alt: "24h" }).amount, 8000);
+eq("denied 24h cap", f.compute({ scen: "denied", fare: "6000", alt: "24h" }).amount, 10000);
+eq("denied >24h", f.compute({ scen: "denied", fare: "4000", alt: "more" }).amount, 16000);
+eq("denied >24h cap", f.compute({ scen: "denied", fare: "6000", alt: "none" }).amount, 20000);
+eq("downgrade domestic", f.compute({ scen: "down", fare: "10000", sector: "dom" }).amount, 7500);
+eq("downgrade long-haul short", f.compute({ scen: "down", fare: "10000", sector: "i1500" }).amount, 3000);
+eq("delay no cash", f.compute({ scen: "delay", fare: "10000" }).amount, 0);
+
+// --- RERA: 50,00,000 paid, promised 1 Jan 2026, possession 1 Jan 2027 (365 days) at 11% -> 5,50,000
+r = rule("rera-possession").compute({ paid: "5000000", promised: "2026-01-01", got: "2027-01-01", rate: "11" });
+eq("RERA", r.amount, 550000);
+
+// --- MSME: 1,00,000, accepted 1 Jan 2026, no agreement -> due 16 Jan; paid 16 Feb (31 days)
+// rate 3 x 6.25 = 18.75% monthly compounding over 31/(365/12) months
+r = rule("msme-payment").compute({ amount: "100000", accepted: "2026-01-01", paid: "2026-02-16", rate: "6.25" });
+eq("MSME interest", r.amount, 100000 * (Math.pow(1 + 0.1875 / 12, 31 / (365 / 12)) - 1));
+r = rule("msme-payment").compute({ amount: "100000", accepted: "2026-01-01", terms: "90", paid: "2026-02-15", rate: "6.25" });
+is("MSME cap 45 days", U.iso(r.due) === "2026-02-15" && r.amount === 0);
+
+// --- telecom
+eq("postpaid rebate", rule("telecom-outage").compute({ plan: "post", days: "3", rent: "600", cycle: "30" }).amount, 60);
+eq("prepaid days", rule("telecom-outage").compute({ plan: "pre", days: "2" }).unitDays, 2);
+
+// --- every rule produces a letter when money is owed, and every rule has a source URL
+C.RULES.forEach(function (x) { is("source " + x.id, /^https:\/\//.test(x.source.url)); is("escalation " + x.id, x.escalate.length > 0); });
+is("letter text", C.buildLetter(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" })).indexOf("₹1,500") > 0);
+
+console.log(pass + " passed, " + fail + " failed");
+process.exit(fail ? 1 : 0);

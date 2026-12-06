@@ -1,2 +1,55 @@
 # Compensify
-Compensify: India's first open-source, cross-sector delay-compensation checker with an MIT License
+
+**India's first open-source, cross-sector delay-compensation checker with an MIT License**
+
+[![MIT License](https://img.shields.io/badge/License-MIT-gold.svg)](LICENSE)
+
+When a bank, insurer, fund house, airline, builder or telecom company misses a deadline set by its regulator, Indian rules say it owes you money. Most people never claim it because the rules are scattered across RBI, IRDAI, SEBI, DGCA, RERA, MSME and TRAI documents. Compensify puts them in one place: pick what happened, enter your dates, and it works out the amount under the exact rule, links the official source, lists how to escalate, and drafts the complaint letter.
+
+- Free, no sign-up, no server: every calculation runs in your browser and nothing you type leaves your device.
+- Every rule cites its official source and the date it was last checked.
+- English and Telugu interface.
+
+**First released: 6 December 2026** · Author: Dr. Jaideep Rao M. (ORCID [0009-0003-7421-8280](https://orcid.org/0009-0003-7421-8280))
+
+## What it checks (version 1.0)
+
+| Sector | Situation | What is owed | Rule |
+|---|---|---|---|
+| Banking | Failed ATM, UPI, IMPS, card, AEPS, NACH or wallet transaction | ₹100 per day after T+1 or T+5 | RBI circular, 20 Sep 2019 |
+| Banking | Property documents not returned after loan closure | ₹5,000 per day after 30 days | RBI circular, 13 Sep 2023 |
+| Banking | Credit card not closed on request | ₹500 per day after 7 working days | RBI Card Master Direction, para 8(a) |
+| Banking | Credit report error not corrected | ₹100 per day after 30 days | RBI circular, 26 Oct 2023 |
+| Insurance | Claim paid late (health, life, general) | Interest at Bank Rate + 2% from intimation | IRDAI PPHI Regulations 2024 and Master Circulars |
+| Investments | Mutual fund redemption or dividend paid late | 15% a year for the delay | SEBI circular, 25 Nov 2022 |
+| Investments | IPO money not unblocked by T+2 | Higher of ₹100 a day or 15% a year | SEBI circular, 9 Aug 2023 |
+| Air travel | Cancellation, denied boarding, downgrade | Up to ₹20,000, or a share of the fare | DGCA CAR Section 3, Series M, Part IV |
+| Housing | Possession delayed by the builder | Interest at your State's RERA rate | RERA Act 2016, Section 18(1) |
+| Small business | Buyer paid an MSME invoice late | 3 × Bank Rate, compounded monthly | MSMED Act 2006, Sections 15–16 |
+| Telecom | Network outage over 24 hours | Rent rebate or validity extension | TRAI QoS Regulations 2024, amended 2026 |
+
+The RBI Bank Rate used by default is 6.25%, in force since the MPC decision of 4 December 2026. Users can change it for their period.
+
+## Run it
+
+Open `index.html` in any browser. There is no build step. To deploy, import the repository into Vercel or turn on GitHub Pages; it is a static site.
+
+## Test the calculations
+
+```
+node tests/rules.test.js
+```
+
+Every expected value in the tests is worked out by hand from the rule text.
+
+## Add or update a rule
+
+All rules live in `rules.js`. Each rule has its fields, a `compute` function, the official source with a link, and the escalation steps. Please cite the primary source (the regulator's own circular or the Act) in any pull request, and update `RULEBOOK_VERIFIED`.
+
+## Disclaimer
+
+Compensify gives information, not legal advice. Rules change; always read the linked source before you claim.
+
+## License
+
+MIT License © 2026 Dr. Jaideep Rao M. — see [LICENSE](LICENSE).

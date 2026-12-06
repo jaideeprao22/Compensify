@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Compensify, please cite it as below."
+title: "Compensify: India's first open-source, cross-sector delay-compensation checker"
+type: software
+authors:
+  - family-names: "Rao M."
+    given-names: "Jaideep"
+    orcid: "https://orcid.org/0009-0003-7421-8280"
+version: 1.0.0
+date-released: 2026-12-06
+license: MIT
+repository-code: "https://github.com/jaideeprao22/Compensify"
+keywords:
+  - consumer rights
+  - India
+  - compensation
+  - RBI
+  - IRDAI
+  - SEBI
+  - DGCA
+  - RERA
+  - TRAI
+  - MSME
