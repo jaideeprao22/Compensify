@@ -1,0 +1,11 @@
+{
+  "name": "compensify",
+  "version": "1.0.0",
+  "description": "India's first open-source, cross-sector delay-compensation checker with an MIT License",
+  "author": "Dr. Jaideep Rao M.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node tests/rules.test.js"
+  }
+}
