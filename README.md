@@ -4,6 +4,8 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-gold.svg)](LICENSE)
 
+**Live: [compensify.maxfund.in](https://compensify.maxfund.in/)**
+
 When a bank, insurer, fund house, airline, builder or telecom company misses a deadline set by its regulator, Indian rules say it owes you money. Most people never claim it because the rules are scattered across RBI, IRDAI, SEBI, DGCA, RERA, MSME and TRAI documents. Compensify puts them in one place: pick what happened, enter your dates, and it works out the amount under the exact rule, links the official source, lists how to escalate, and drafts the complaint letter.
 
 - Free, no sign-up, no server: every calculation runs in your browser and nothing you type leaves your device.
