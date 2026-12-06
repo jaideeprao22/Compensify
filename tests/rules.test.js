@@ -172,6 +172,40 @@ is("escalation date SEBI 21d", U.iso(C.escalationDate(rule("mf-redemption"), "20
 is("escalation letter", C.buildEscalation(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" }), "2026-11-20").indexOf("RBI Ombudsman") > 0);
 is("ics", C.buildICS(rule("credit-report"), "2026-11-01").indexOf("DTSTART;VALUE=DATE:20261201") > 0);
 
+// --- v3
+eq("NEFT 1L 3 days repo 6", rule("neft-delay").compute({ amount: "100000", days: "3", repo: "6" }).amount, 100000 * 0.08 * 3 / 365);
+eq("road known death", rule("road-accident").compute({ kind: "known", harm: "death" }).amount, 500000);
+eq("road known hurt", rule("road-accident").compute({ kind: "known", harm: "hurt" }).amount, 250000);
+eq("road hit death", rule("road-accident").compute({ kind: "hit", harm: "death" }).amount, 200000);
+eq("road hit hurt", rule("road-accident").compute({ kind: "hit", harm: "hurt" }).amount, 50000);
+eq("rail death", rule("rail-accident").compute({ harm: "death" }).amount, 800000);
+is("rail other info", rule("rail-accident").compute({ harm: "other" }).info === true);
+eq("work death age 30", rule("work-injury").compute({ harm: "death", wages: "15000", age: "30" }).amount, 0.5 * 15000 * 207.98);
+eq("work total age 16", rule("work-injury").compute({ harm: "total", wages: "10000", age: "15" }).amount, 0.6 * 10000 * 228.54);
+eq("work total age 70", rule("work-injury").compute({ harm: "total", wages: "10000", age: "70" }).amount, 0.6 * 10000 * 99.37);
+eq("work partial 40%", rule("work-injury").compute({ harm: "partial", wages: "10000", age: "40", pct: "40" }).amount, 0.6 * 10000 * 184.17 * 0.4);
+eq("gratuity 10y7m", rule("gratuity-amount").compute({ kind: "reg", wages: "52000", years: "10", months: "7" }).amount, 52000 * 15 / 26 * 11);
+eq("gratuity 10y6m", rule("gratuity-amount").compute({ kind: "reg", wages: "52000", years: "10", months: "6" }).amount, 52000 * 15 / 26 * 10);
+eq("gratuity under 5y", rule("gratuity-amount").compute({ kind: "reg", wages: "52000", years: "4", months: "2" }).amount, 0);
+eq("gratuity fixed term 2y", rule("gratuity-amount").compute({ kind: "fte", wages: "26000", years: "2", months: "0" }).amount, 30000);
+eq("gratuity cap", rule("gratuity-amount").compute({ kind: "reg", wages: "400000", years: "30", months: "0" }).amount, 2000000);
+var fr = rule("fee-refund");
+eq("fee full", fr.compute({ fee: "80000", withdrew: "2026-09-30" }).amount, 80000);
+eq("fee october", fr.compute({ fee: "80000", withdrew: "2026-10-15" }).amount, 79000);
+is("fee november needs date", fr.compute({ fee: "80000", withdrew: "2026-11-10" }).info === true);
+eq("fee 100 slab", fr.compute({ fee: "80000", withdrew: "2026-11-10", late: true, last: "2026-11-30" }).amount, 80000);
+eq("fee 90 slab", fr.compute({ fee: "80000", withdrew: "2026-11-20", late: true, last: "2026-11-30" }).amount, 72000);
+eq("fee 80 slab", fr.compute({ fee: "80000", withdrew: "2026-12-10", late: true, last: "2026-11-30" }).amount, 64000);
+eq("fee 50 slab", fr.compute({ fee: "80000", withdrew: "2026-12-20", late: true, last: "2026-11-30" }).amount, 40000);
+eq("fee nil slab", fr.compute({ fee: "80000", withdrew: "2027-01-15", late: true, last: "2026-11-30" }).amount, 0);
+is("forum district nil", C.consumerForum(400000).fee === 0 && /^District/.test(C.consumerForum(400000).forum));
+is("forum district 1000", C.consumerForum(5000000).fee === 1000 && /^District/.test(C.consumerForum(5000000).forum));
+is("forum state 2000", C.consumerForum(7500000).fee === 2000 && /^State/.test(C.consumerForum(7500000).forum));
+is("forum national 3000", C.consumerForum(30000000).fee === 3000 && /^National/.test(C.consumerForum(30000000).forum));
+is("consumer complaint", C.buildConsumerComplaint(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" }), 100000).indexOf("DISTRICT CONSUMER") > 0);
+is("consumer flag", C.isConsumer(rule("flight")) && !C.isConsumer(rule("gst-refund")));
+is("rule count", C.RULES.length === 28);
+
 // --- every rule produces a letter when money is owed, and every rule has a source URL
 C.RULES.forEach(function (x) { is("source " + x.id, /^https:\/\//.test(x.source.url)); is("escalation " + x.id, x.escalate.length > 0); });
 is("letter text", C.buildLetter(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" })).indexOf("₹1,500") > 0);

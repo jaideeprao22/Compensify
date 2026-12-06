@@ -1,0 +1,933 @@
+{
+ "name": "Compensify rulebook",
+ "license": "MIT",
+ "author": "Dr. Jaideep Rao M.",
+ "verified": "2026-12-06",
+ "count": 28,
+ "rules": [
+  {
+   "id": "failed-payment",
+   "sector": "Banking & payments",
+   "title": "Failed ATM, UPI, IMPS, card or AEPS transaction",
+   "summary": "₹100 for every day the reversal is late",
+   "authority": "RBI",
+   "source": "RBI circular DPSS.CO.PD No.629/02.01.014/2019-20, 20 Sep 2019 — Harmonisation of TAT and customer compensation for failed transactions (Annex)",
+   "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693&Mode=0",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "ptype",
+     "type": "select",
+     "label": "What happened?"
+    },
+    {
+     "id": "txn",
+     "type": "date",
+     "label": "Transaction date"
+    },
+    {
+     "id": "fixed",
+     "type": "date",
+     "label": "Date the money was reversed or credited (leave blank if still pending)"
+    },
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Transaction amount (₹, for your letter)"
+    }
+   ]
+  },
+  {
+   "id": "property-documents",
+   "sector": "Banking & payments",
+   "title": "Property documents not returned after loan closure",
+   "summary": "₹5,000 for every day beyond 30 days",
+   "authority": "RBI",
+   "source": "RBI circular RBI/2023-24/60, 13 Sep 2023 — Release of movable / immovable property documents (para 6); carried into RBI's Responsible Business Conduct Directions, 2025",
+   "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12535&Mode=0",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "repaid",
+     "type": "date",
+     "label": "Date the loan was fully repaid or settled"
+    },
+    {
+     "id": "released",
+     "type": "date",
+     "label": "Date documents were released (blank if still pending)"
+    },
+    {
+     "id": "lost",
+     "type": "check",
+     "label": "The lender says the documents were lost or damaged"
+    }
+   ]
+  },
+  {
+   "id": "card-closure",
+   "sector": "Banking & payments",
+   "title": "Credit card not closed on request",
+   "summary": "₹500 for every day beyond 7 working days",
+   "authority": "RBI",
+   "source": "RBI Master Direction — Credit Card and Debit Card – Issuance and Conduct Directions, 2022, para 8(a) (as amended 7 Mar 2024); carried into RBI's 2025 card directions",
+   "source_url": "https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=12620",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "req",
+     "type": "date",
+     "label": "Date you asked for closure (all dues cleared)"
+    },
+    {
+     "id": "closed",
+     "type": "date",
+     "label": "Date the card was actually closed (blank if still open)"
+    },
+    {
+     "id": "hol",
+     "type": "text",
+     "label": "Bank holidays in between, other than Sundays and 2nd/4th Saturdays (dates as YYYY-MM-DD, optional)"
+    }
+   ]
+  },
+  {
+   "id": "credit-report",
+   "sector": "Banking & payments",
+   "title": "Wrong entry in CIBIL or credit report not corrected",
+   "summary": "₹100 for every day beyond 30 days",
+   "authority": "RBI",
+   "source": "RBI circular RBI/2023-24/72, 26 Oct 2023 — Framework for compensation to customers for delayed updation / rectification of credit information",
+   "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554&Mode=0",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "filed",
+     "type": "date",
+     "label": "Date you first filed the complaint with the lender or credit bureau"
+    },
+    {
+     "id": "resolved",
+     "type": "date",
+     "label": "Date it was resolved (blank if still pending)"
+    }
+   ]
+  },
+  {
+   "id": "deceased-claim",
+   "sector": "Banking & payments",
+   "title": "Bank slow to settle a deceased family member's account or locker",
+   "summary": "Bank Rate + 4% interest, or ₹5,000 a day for lockers",
+   "authority": "RBI",
+   "source": "RBI (Settlement of Claims in respect of Deceased Customers of Banks) Directions, 2025, 26 Sep 2025 (paras 31–34); banks to implement by 31 Mar 2026",
+   "source_url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12901&Mode=0",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "What is the claim for?"
+    },
+    {
+     "id": "docs",
+     "type": "date",
+     "label": "Date the bank received all the required documents"
+    },
+    {
+     "id": "done",
+     "type": "date",
+     "label": "Deposits: date the money was paid · Locker: date the bank fixed the inventory date (blank if still pending)"
+    },
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Claim amount (₹)"
+    },
+    {
+     "id": "rate",
+     "type": "number",
+     "label": "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)"
+    }
+   ]
+  },
+  {
+   "id": "unauthorised-txn",
+   "sector": "Banking & payments",
+   "title": "Money taken by fraud or an unauthorised transaction",
+   "summary": "Bank must return it in full if you report in time",
+   "authority": "RBI",
+   "source": "RBI circular DBR.No.Leg.BC.78/09.07.005/2017-18, 6 Jul 2017 (transactions up to 31 Dec 2026); RBI Responsible Business Conduct Third Amendment Directions, 24 Jun 2026 (transactions from 1 Jan 2027)",
+   "source_url": "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "when",
+     "type": "date",
+     "label": "Date of the transaction"
+    },
+    {
+     "id": "cause",
+     "type": "select",
+     "label": "How did it happen?"
+    },
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Amount lost (₹)"
+    },
+    {
+     "id": "days",
+     "type": "number",
+     "label": "Days taken to report it to the bank after the alert (working days for 2026 transactions, calendar days from 2027)"
+    },
+    {
+     "id": "acct",
+     "type": "select",
+     "label": "Type of account"
+    },
+    {
+     "id": "recovered",
+     "type": "number",
+     "label": "Amount already recovered, if any (₹)"
+    }
+   ]
+  },
+  {
+   "id": "locker-loss",
+   "sector": "Banking & payments",
+   "title": "Bank locker contents lost to theft, fire or staff fraud",
+   "summary": "Bank owes up to 100 times the annual locker rent",
+   "authority": "RBI",
+   "source": "RBI circular DOR.LEG.REC/40/09.07.005/2021-22, 18 Aug 2021 — Safe Deposit Locker / Safe Custody Article Facility, Revised Instructions (para 7.2)",
+   "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12146&Mode=0",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "rent",
+     "type": "number",
+     "label": "Annual locker rent now charged (₹)"
+    },
+    {
+     "id": "loss",
+     "type": "number",
+     "label": "Value of what was lost (₹, optional)"
+    }
+   ]
+  },
+  {
+   "id": "insurance-claim",
+   "sector": "Insurance",
+   "title": "Insurance claim paid late",
+   "summary": "Interest at Bank Rate + 2% from the date you told the insurer",
+   "authority": "IRDAI",
+   "source": "IRDAI (Protection of Policyholders' Interests, Operations and Allied Matters of Insurers) Regulations, 2024; Master Circular on Protection of Policyholders' Interests, 5 Sep 2024 (IRDAI/PP&GR/CIR/MISC/117/9/2024); Master Circular on Health Insurance Business, 29 May 2024",
+   "source_url": "https://irdai.gov.in/web/guest/document-detail?documentId=5625747",
+   "escalate_to": "IRDAI Grievance Cell (Bima Bharosa) / The Insurance Ombudsman",
+   "escalate_after_days": 14,
+   "inputs": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "Type of claim"
+    },
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Claim amount paid (₹)"
+    },
+    {
+     "id": "intimation",
+     "type": "date",
+     "label": "Date you first told the insurer about the claim (intimation)"
+    },
+    {
+     "id": "clock",
+     "type": "date",
+     "label": "Health: date of the last document submitted · General: date of the survey report · Maturity: the due date"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date the claim money reached you (blank if still unpaid)"
+    },
+    {
+     "id": "short",
+     "type": "check",
+     "label": "Health: use the 15-day clock from claim submission (5 Sep 2024 circular) instead of 30 days from the last document"
+    },
+    {
+     "id": "rate",
+     "type": "number",
+     "label": "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)"
+    }
+   ]
+  },
+  {
+   "id": "mf-redemption",
+   "sector": "Investments",
+   "title": "Mutual fund redemption or dividend paid late",
+   "summary": "15% a year interest for the days of delay",
+   "authority": "SEBI",
+   "source": "SEBI circular SEBI/HO/IMD/IMD-I DOF2/P/CIR/2022/161, 25 Nov 2022; SEBI Master Circular for Mutual Funds, 27 Jun 2024 (paras 11.4 and 14.2)",
+   "source_url": "https://www.sebi.gov.in/legal/circulars/nov-2022/timelines-for-transfer-of-dividend-and-redemption-proceeds-to-unitholders_65455.html",
+   "escalate_to": "SEBI (file online on SCORES, scores.sebi.gov.in)",
+   "escalate_after_days": 21,
+   "inputs": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "What was late?"
+    },
+    {
+     "id": "start",
+     "type": "date",
+     "label": "Redemption date (or dividend record date)"
+    },
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Amount due (₹)"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date the money reached your bank (blank if still pending)"
+    },
+    {
+     "id": "hol",
+     "type": "text",
+     "label": "Market holidays in between, other than weekends (YYYY-MM-DD, optional)"
+    }
+   ]
+  },
+  {
+   "id": "ipo-unblock",
+   "sector": "Investments",
+   "title": "IPO money still blocked after allotment",
+   "summary": "₹100 a day or 15% a year, whichever is higher",
+   "authority": "SEBI",
+   "source": "SEBI circular SEBI/HO/CFD/TPD1/CIR/P/2023/140, 9 Aug 2023 (T+3 listing; compensation from T+3), read with SEBI circular of 16 Mar 2021 (Annexures V–VI)",
+   "source_url": "https://www.sebi.gov.in/legal/circulars/aug-2023/reduction-of-timeline-for-listing-of-shares-in-public-issue-from-existing-t-6-days-to-t-3-days_75122.html",
+   "escalate_to": "SEBI (file online on SCORES, scores.sebi.gov.in)",
+   "escalate_after_days": 21,
+   "inputs": [
+    {
+     "id": "close",
+     "type": "date",
+     "label": "Issue closing date (T)"
+    },
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Amount still blocked (₹)"
+    },
+    {
+     "id": "unblocked",
+     "type": "date",
+     "label": "Date the money was unblocked (blank if still blocked)"
+    },
+    {
+     "id": "hol",
+     "type": "text",
+     "label": "Market holidays in between, other than weekends (YYYY-MM-DD, optional)"
+    }
+   ]
+  },
+  {
+   "id": "flight",
+   "sector": "Air travel",
+   "title": "Flight cancelled, overbooked or downgraded",
+   "summary": "Up to ₹20,000, or a share of your fare",
+   "authority": "DGCA",
+   "source": "DGCA Civil Aviation Requirements, Section 3, Series M, Part IV — Facilities to be provided to passengers by airlines due to denied boarding, cancellation of flights and delays in flights (paras 3.2–3.4)",
+   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1885978",
+   "escalate_to": "DGCA / Ministry of Civil Aviation (file on AirSewa, airsewa.gov.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "scen",
+     "type": "select",
+     "label": "What happened?"
+    },
+    {
+     "id": "fare",
+     "type": "number",
+     "label": "One-way basic fare + airline fuel charge (₹) — for downgrade, the full ticket cost including taxes"
+    },
+    {
+     "id": "block",
+     "type": "select",
+     "label": "Scheduled flying (block) time — cancellations"
+    },
+    {
+     "id": "alt",
+     "type": "select",
+     "label": "Alternate flight offered — denied boarding"
+    },
+    {
+     "id": "sector",
+     "type": "select",
+     "label": "Route — downgrade"
+    },
+    {
+     "id": "fm",
+     "type": "check",
+     "label": "The airline cites weather, ATC, strike or another event beyond its control (force majeure)"
+    }
+   ]
+  },
+  {
+   "id": "rera-possession",
+   "sector": "Housing",
+   "title": "Flat or plot possession delayed by the builder",
+   "summary": "Monthly interest on everything you paid",
+   "authority": "RERA",
+   "source": "Real Estate (Regulation and Development) Act, 2016, Section 18(1) — interest for every month of delay at the rate prescribed in your State's RERA Rules (Maharashtra Rule 18: SBI's highest MCLR + 2%)",
+   "source_url": "https://www.indiacode.nic.in/bitstream/123456789/19012/1/reraact.pdf",
+   "escalate_to": "The Real Estate Regulatory Authority of your State",
+   "escalate_after_days": 15,
+   "inputs": [
+    {
+     "id": "paid",
+     "type": "number",
+     "label": "Total amount you have paid the builder (₹)"
+    },
+    {
+     "id": "promised",
+     "type": "date",
+     "label": "Possession date in your agreement (add any agreed grace period)"
+    },
+    {
+     "id": "got",
+     "type": "date",
+     "label": "Date possession was offered with an occupancy certificate (blank if still waiting)"
+    },
+    {
+     "id": "state",
+     "type": "select",
+     "label": "State"
+    },
+    {
+     "id": "mclr",
+     "type": "number",
+     "label": "SBI's highest MCLR % (about 9% during 2026 — check SBI's interest-rates page for your date)"
+    },
+    {
+     "id": "rate",
+     "type": "number",
+     "label": "Interest rate % a year under your State's RERA Rules"
+    }
+   ]
+  },
+  {
+   "id": "income-tax-refund",
+   "sector": "Taxes",
+   "title": "Income tax refund paid without full interest",
+   "summary": "0.5% for every month or part of a month",
+   "authority": "Income Tax",
+   "source": "Income-tax Act, 1961, Section 244A (income up to FY 2025-26); Income-tax Act, 2025, Section 437 (tax year 2026-27 onward) — interest on refunds at 0.5% a month or part of a month",
+   "source_url": "https://www.incometaxindia.gov.in/w/section-437-6",
+   "escalate_to": "The Income Tax Department (CPGRAMS, pgportal.gov.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "fy",
+     "type": "select",
+     "label": "Financial year of the income"
+    },
+    {
+     "id": "refund",
+     "type": "number",
+     "label": "Refund amount (₹, from TDS or advance tax)"
+    },
+    {
+     "id": "late",
+     "type": "check",
+     "label": "I filed the return after the due date"
+    },
+    {
+     "id": "filed",
+     "type": "date",
+     "label": "Date the return was filed"
+    },
+    {
+     "id": "got",
+     "type": "date",
+     "label": "Date the refund was granted (blank if still pending)"
+    },
+    {
+     "id": "paid_int",
+     "type": "number",
+     "label": "Interest already included in the refund (₹, optional)"
+    }
+   ]
+  },
+  {
+   "id": "gst-refund",
+   "sector": "Taxes",
+   "title": "GST refund paid after 60 days",
+   "summary": "6% a year (9% after an appeal order)",
+   "authority": "GST",
+   "source": "Central Goods and Services Tax Act, 2017, Section 56, with Notification 13/2017–Central Tax (rates 6% and 9%)",
+   "source_url": "https://future.indiankanoon.org/doc/39491391",
+   "escalate_to": "The jurisdictional GST Commissioner",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Refund amount (₹)"
+    },
+    {
+     "id": "applied",
+     "type": "date",
+     "label": "Date the complete refund application was received"
+    },
+    {
+     "id": "got",
+     "type": "date",
+     "label": "Date the refund was credited (blank if still pending)"
+    },
+    {
+     "id": "appeal",
+     "type": "check",
+     "label": "The refund follows an order of an appellate authority, tribunal or court (9%)"
+    }
+   ]
+  },
+  {
+   "id": "epf-claim",
+   "sector": "Employment",
+   "title": "PF (EPF) claim not settled in 20 days",
+   "summary": "12% a year penal interest on the claim",
+   "authority": "EPFO",
+   "source": "Employees' Provident Funds Scheme, 1952, para 72(7) (20 days; penal interest 12% a year); carried into the EPF Scheme, 2026 notified 29 Jun 2026",
+   "source_url": "https://future.indiankanoon.org/doc/22174902",
+   "escalate_to": "The Regional Provident Fund Commissioner (CPGRAMS, pgportal.gov.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Claim amount (₹)"
+    },
+    {
+     "id": "filed",
+     "type": "date",
+     "label": "Date the complete claim reached EPFO"
+    },
+    {
+     "id": "got",
+     "type": "date",
+     "label": "Date the money reached your bank (blank if still pending)"
+    }
+   ]
+  },
+  {
+   "id": "electricity",
+   "sector": "Electricity",
+   "title": "Power cut, meter or new connection not fixed in time",
+   "summary": "Fixed compensation in Telangana, Andhra Pradesh and Maharashtra",
+   "authority": "State ERC",
+   "source": "TSERC (now TGERC) Regulation No. 5 of 2016 — Licensees' Standards of Performance",
+   "source_url": "https://tgerc.telangana.gov.in/final.php",
+   "escalate_to": "The Consumer Grievance Redressal Forum (CGRF) of your DISCOM",
+   "escalate_after_days": 15,
+   "inputs": [
+    {
+     "id": "state",
+     "type": "select",
+     "label": "State"
+    },
+    {
+     "id": "ev",
+     "type": "select",
+     "label": "What happened?"
+    },
+    {
+     "id": "area",
+     "type": "select",
+     "label": "Area"
+    },
+    {
+     "id": "many",
+     "type": "check",
+     "label": "The problem affected many consumers, not just me"
+    },
+    {
+     "id": "hours",
+     "type": "number",
+     "label": "Hours taken to restore supply (from your complaint)"
+    },
+    {
+     "id": "from",
+     "type": "date",
+     "label": "Date of complaint, application or payment (when the clock starts)"
+    },
+    {
+     "id": "to",
+     "type": "date",
+     "label": "Date it was done (blank if still pending)"
+    }
+   ]
+  },
+  {
+   "id": "gratuity",
+   "sector": "Employment",
+   "title": "Gratuity not paid within 30 days of leaving",
+   "summary": "10% a year simple interest from the day it fell due",
+   "authority": "Labour law",
+   "source": "Code on Social Security, 2020, Section 56 (in force 21 Nov 2025), continuing Section 7(3) and 7(3A) of the Payment of Gratuity Act, 1972; interest rate notified at 10% a year",
+   "source_url": "https://future.indiankanoon.org/doc/41876628/",
+   "escalate_to": "The Controlling Authority for gratuity (Assistant Labour Commissioner)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Gratuity amount (₹)"
+    },
+    {
+     "id": "payable",
+     "type": "date",
+     "label": "Date the gratuity became payable (usually your last working day)"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date it was paid (blank if still unpaid)"
+    }
+   ]
+  },
+  {
+   "id": "pension-delay",
+   "sector": "Employment",
+   "title": "Government pension or arrears credited late by the bank",
+   "summary": "8% a year, paid automatically by the bank",
+   "authority": "RBI",
+   "source": "RBI Master Circular — Disbursement of Government Pension by Agency Banks, 1 Apr 2025 (RBI/2025-26/05), para 18",
+   "source_url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12811&Mode=0",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Pension or arrears amount delayed (₹)"
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "Date it was due"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date it was credited (blank if still pending)"
+    }
+   ]
+  },
+  {
+   "id": "dividend",
+   "sector": "Investments",
+   "title": "Company dividend not paid within 30 days",
+   "summary": "18% a year simple interest",
+   "authority": "Companies Act",
+   "source": "Companies Act, 2013, Section 127 — dividend to be paid within 30 days of declaration; simple interest at 18% a year during the default",
+   "source_url": "https://www.incometaxindia.gov.in/w/section-127-81",
+   "escalate_to": "SEBI (file online on SCORES, scores.sebi.gov.in)",
+   "escalate_after_days": 21,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Dividend due to you (₹)"
+    },
+    {
+     "id": "declared",
+     "type": "date",
+     "label": "Date the dividend was declared"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date it was paid (blank if still unpaid)"
+    }
+   ]
+  },
+  {
+   "id": "baggage",
+   "sector": "Air travel",
+   "title": "Checked baggage lost, damaged or delayed",
+   "summary": "Up to ₹20,000 domestic; up to 1,519 SDR international",
+   "authority": "Carriage by Air Act",
+   "source": "Carriage by Air Act, 1972 (Montreal Convention limits, 1,519 SDR for baggage since 28 Dec 2024) and the Government's notification applying it to domestic flights (₹20,000 per passenger)",
+   "source_url": "https://www.indiacode.nic.in/bitstream/123456789/1658/1/AA1972-69.pdf",
+   "escalate_to": "DGCA / Ministry of Civil Aviation (file on AirSewa, airsewa.gov.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "route",
+     "type": "select",
+     "label": "Flight"
+    },
+    {
+     "id": "loss",
+     "type": "number",
+     "label": "Value of your loss, with bills where possible (₹)"
+    },
+    {
+     "id": "sdr",
+     "type": "number",
+     "label": "Rupees per SDR today (see the RBI or IMF website; roughly ₹113–120 in 2026)"
+    }
+   ]
+  },
+  {
+   "id": "msme-payment",
+   "sector": "Small business",
+   "title": "Buyer paid your MSME invoice late",
+   "summary": "3 × Bank Rate, compounded monthly",
+   "authority": "MSMED Act",
+   "source": "Micro, Small and Medium Enterprises Development Act, 2006, Sections 15–16 (micro and small enterprises registered on Udyam)",
+   "source_url": "https://www.dcmsme.gov.in/publications/LegalFramework.pdf",
+   "escalate_to": "The Micro and Small Enterprises Facilitation Council (file on MSME Samadhaan)",
+   "escalate_after_days": 15,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Invoice amount (₹)"
+    },
+    {
+     "id": "accepted",
+     "type": "date",
+     "label": "Date the buyer accepted the goods or services"
+    },
+    {
+     "id": "terms",
+     "type": "number",
+     "label": "Credit period agreed in writing, in days (blank if none)"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date payment was received (blank if still unpaid)"
+    },
+    {
+     "id": "rate",
+     "type": "number",
+     "label": "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)"
+    }
+   ]
+  },
+  {
+   "id": "telecom-outage",
+   "sector": "Telecom",
+   "title": "Mobile network down for more than 24 hours",
+   "summary": "Bill rebate (postpaid) or extra validity (prepaid)",
+   "authority": "TRAI",
+   "source": "TRAI Standards of Quality of Service of Access and Broadband Service Regulations, 2024, as amended by the Amendment Regulations, 2026 (13 of 2026) — wider outage definition from 1 Jan 2027",
+   "source_url": "https://www.trai.gov.in/sites/default/files/2026-12/Regulation_01122026.pdf",
+   "escalate_to": "The Appellate Authority of your telecom operator",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "plan",
+     "type": "select",
+     "label": "Your connection"
+    },
+    {
+     "id": "days",
+     "type": "number",
+     "label": "Outage days (count each calendar day with more than 12 hours of outage as one day)"
+    },
+    {
+     "id": "rent",
+     "type": "number",
+     "label": "Postpaid: monthly plan rent (₹)"
+    },
+    {
+     "id": "cycle",
+     "type": "number",
+     "label": "Postpaid: days in the billing cycle"
+    }
+   ]
+  },
+  {
+   "id": "neft-delay",
+   "sector": "Banking & payments",
+   "title": "NEFT transfer credited or returned late",
+   "summary": "Repo rate + 2% a year for the days of delay",
+   "authority": "RBI",
+   "source": "RBI circulars DPSS (CO) EPPD No. 477/04.03.01/2010-11, 1 Sep 2010 and No. 1204/04.03.01/2011-12, 5 Jan 2012 — penal interest at the RBI LAF repo rate plus two per cent for delayed credit or return of NEFT transactions; RBI NEFT FAQ (credit expected within two hours of batch settlement)",
+   "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=5976",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Amount of the transfer (₹)"
+    },
+    {
+     "id": "days",
+     "type": "number",
+     "label": "Days the credit or the return was delayed"
+    },
+    {
+     "id": "repo",
+     "type": "number",
+     "label": "RBI repo rate % on that date (see rbi.org.in)"
+    }
+   ]
+  },
+  {
+   "id": "road-accident",
+   "sector": "Accidents",
+   "title": "Death or serious injury in a road accident",
+   "summary": "₹5 lakh / ₹2.5 lakh without proving fault; ₹2 lakh / ₹50,000 for hit-and-run",
+   "authority": "MV Act",
+   "source": "Motor Vehicles Act, 1988, Section 164 (no-fault compensation) and Section 161 with the Compensation to Victims of Hit and Run Motor Accidents Scheme, 2022 (in force 1 April 2022)",
+   "source_url": "https://dmsouthwest.delhi.gov.in/hit-and-run-compensation-scheme/",
+   "escalate_to": "The Claims Enquiry Officer / Motor Accidents Claims Tribunal",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "The vehicle that caused it"
+    },
+    {
+     "id": "harm",
+     "type": "select",
+     "label": "What happened to the victim"
+    }
+   ]
+  },
+  {
+   "id": "rail-accident",
+   "sector": "Accidents",
+   "title": "Death or injury in a train accident or untoward incident",
+   "summary": "₹8 lakh for death; ₹64,000 to ₹8 lakh for injuries",
+   "authority": "Railways Act",
+   "source": "Railways Act, 1989, Sections 124 and 124A with the Railway Accidents and Untoward Incidents (Compensation) Rules, 1990, Schedule (as amended with effect from 1 January 2017)",
+   "source_url": "https://future.indiankanoon.org/doc/90797062/",
+   "escalate_to": "The Registrar, Railway Claims Tribunal",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "harm",
+     "type": "select",
+     "label": "What happened to the passenger"
+    }
+   ]
+  },
+  {
+   "id": "work-injury",
+   "sector": "Accidents",
+   "title": "Death or disablement from an accident at work",
+   "summary": "50% or 60% of monthly wages × an age factor",
+   "authority": "Labour law",
+   "source": "Code on Social Security, 2020, Chapter VII, Sections 76 and 77 and the Sixth Schedule (in force 21 November 2025; earlier the Employees' Compensation Act, 1923)",
+   "source_url": "https://www.indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf",
+   "escalate_to": "The Competent Authority (Commissioner for Employees' Compensation)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "harm",
+     "type": "select",
+     "label": "Result of the accident"
+    },
+    {
+     "id": "wages",
+     "type": "number",
+     "label": "Monthly wages (₹)"
+    },
+    {
+     "id": "age",
+     "type": "number",
+     "label": "Age at last birthday (completed years)"
+    },
+    {
+     "id": "pct",
+     "type": "number",
+     "label": "Loss of earning capacity % (from the Schedule or the doctor's assessment)"
+    }
+   ]
+  },
+  {
+   "id": "gratuity-amount",
+   "sector": "Employment",
+   "title": "How much gratuity am I owed?",
+   "summary": "15 days' wages for every year of service",
+   "authority": "Labour law",
+   "source": "Code on Social Security, 2020, Section 53 (in force 21 November 2025; earlier the Payment of Gratuity Act, 1972, Section 4)",
+   "source_url": "https://www.indiacode.nic.in/bitstream/123456789/16823/1/aA2020-36.pdf",
+   "escalate_to": "The Controlling Authority for gratuity (Assistant Labour Commissioner)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "How the job ended"
+    },
+    {
+     "id": "wages",
+     "type": "number",
+     "label": "Last monthly wages: basic pay + dearness allowance (₹)"
+    },
+    {
+     "id": "years",
+     "type": "number",
+     "label": "Completed years of service"
+    },
+    {
+     "id": "months",
+     "type": "number",
+     "label": "Extra months beyond those years"
+    }
+   ]
+  },
+  {
+   "id": "fee-refund",
+   "sector": "Education",
+   "title": "College refused to refund fees after I withdrew admission",
+   "summary": "Full refund up to 30 September; at most ₹1,000 cut in October",
+   "authority": "UGC",
+   "source": "UGC Fee Refund Policy, D.O. No. F.12-5/2024(FNT/NET)-FeeNivaran dated 27 October 2025 (continues for later sessions until replaced), read with the UGC notification of October 2018 on Refund of Fees and Non-Retention of Original Certificates",
+   "source_url": "https://gsv.ac.in/wp-content/uploads/2026/08/GSV_Withdrawal-and-Fee-Refund-Policy-2026-27.pdf",
+   "escalate_to": "The Secretary, University Grants Commission, New Delhi",
+   "escalate_after_days": 15,
+   "inputs": [
+    {
+     "id": "fee",
+     "type": "number",
+     "label": "Fees paid (₹)"
+    },
+    {
+     "id": "withdrew",
+     "type": "date",
+     "label": "Date you cancelled or withdrew"
+    },
+    {
+     "id": "late",
+     "type": "check",
+     "label": "My course's admissions stayed open after 31 October"
+    },
+    {
+     "id": "last",
+     "type": "date",
+     "label": "Formally notified last date of admission"
+    }
+   ]
+  }
+ ]
+}
