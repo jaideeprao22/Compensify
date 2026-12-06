@@ -10,7 +10,7 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 
 - Free, no sign-up, no server: every calculation runs in your browser and nothing you type leaves your device.
 - Every rule cites its official source and the date it was last checked.
-- English and Telugu interface.
+- English and Hindi interface.
 
 **First released: 6 December 2026** · Author: Dr. Jaideep Rao M. (ORCID [0009-0003-7421-8280](https://orcid.org/0009-0003-7421-8280))
 
@@ -18,7 +18,7 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 
 - **23 checks** (was 16). New: fraud or unauthorised transactions, bank locker loss, gratuity, government pension delay, company dividend, airline baggage, and insurance maturity and cashless-discharge rules.
 - **Electricity** now covers Telangana, Andhra Pradesh and Maharashtra. **RERA** interest is filled in for 10 states.
-- **Hindi** interface, next to English and Telugu.
+- **Hindi** interface, next to English.
 - **Escalation planner**: enter the date you complained and get the date you can escalate, a ready second-stage letter to the ombudsman or regulator, and a calendar reminder.
 - **Search** and **saved claims** (stored only on your own device).
 
