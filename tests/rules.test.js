@@ -87,7 +87,7 @@ eq("downgrade long-haul short", f.compute({ scen: "down", fare: "10000", sector:
 eq("delay no cash", f.compute({ scen: "delay", fare: "10000" }).amount, 0);
 
 // --- RERA: 50,00,000 paid, promised 1 Jan 2026, possession 1 Jan 2027 (365 days) at 11% -> 5,50,000
-r = rule("rera-possession").compute({ paid: "5000000", promised: "2026-01-01", got: "2027-01-01", rate: "11" });
+r = rule("rera-possession").compute({ paid: "5000000", promised: "2026-01-01", got: "2027-01-01", state: "MH", mclr: "9" });
 eq("RERA", r.amount, 550000);
 
 // --- MSME: 1,00,000, accepted 1 Jan 2026, no agreement -> due 16 Jan; paid 16 Feb (31 days)
@@ -122,12 +122,55 @@ eq("GST 9%", rule("gst-refund").compute({ amount: "1000000", applied: "2026-01-0
 eq("EPF", rule("epf-claim").compute({ amount: "300000", filed: "2026-10-01", got: "2026-10-31" }).amount, 300000 * 0.12 * 10 / 365);
 
 // --- Telangana power
-var pw = rule("power-telangana");
+var pw = rule("electricity");
 eq("fuse urban late", pw.compute({ ev: "fuse", area: "u", hours: "6" }).amount, 200);
 eq("fuse rural ok", pw.compute({ ev: "fuse", area: "r", hours: "6" }).amount, 0);
 eq("transformer many", pw.compute({ ev: "dt", area: "u", hours: "30", many: true }).amount, 200);
 eq("new connection", pw.compute({ ev: "conn", area: "u", from: "2026-10-01", to: "2026-11-10" }).amount, 2000);
 eq("meter rural", pw.compute({ ev: "meter", area: "r", from: "2026-10-01", to: "2026-10-20" }).amount, 800);
+
+// --- v2: unauthorised transactions (2017 rules until 31 Dec 2026)
+var ut = rule("unauthorised-txn");
+eq("UT third 2d", ut.compute({ when: "2026-11-01", cause: "third", amount: "40000", days: "2", acct: "sav" }).amount, 40000);
+eq("UT third 5d savings", ut.compute({ when: "2026-11-01", cause: "third", amount: "40000", days: "5", acct: "sav" }).amount, 30000);
+eq("UT third 5d bsbd small", ut.compute({ when: "2026-11-01", cause: "third", amount: "3000", days: "5", acct: "bsbd" }).amount, 0);
+eq("UT third 9d", ut.compute({ when: "2026-11-01", cause: "third", amount: "40000", days: "9", acct: "sav" }).amount, 0);
+eq("UT bank fault", ut.compute({ when: "2026-11-01", cause: "bank", amount: "40000" }).amount, 40000);
+// 2027 rules
+eq("UT 2027 third 5d", ut.compute({ when: "2027-02-01", cause: "third", amount: "40000", days: "5" }).amount, 40000);
+eq("UT 2027 self 20k", ut.compute({ when: "2027-02-01", cause: "self", amount: "20000", days: "2" }).amount, 17000);
+eq("UT 2027 self 40k cap", ut.compute({ when: "2027-02-01", cause: "self", amount: "40000", days: "2" }).amount, 25000);
+eq("UT 2027 self 60k", ut.compute({ when: "2027-02-01", cause: "self", amount: "60000", days: "2" }).amount, 0);
+eq("UT 2026 self", ut.compute({ when: "2026-11-01", cause: "self", amount: "20000", days: "2" }).amount, 0);
+// --- locker, gratuity, pension, dividend, baggage
+eq("locker cap", rule("locker-loss").compute({ rent: "3000" }).amount, 300000);
+eq("locker loss below cap", rule("locker-loss").compute({ rent: "3000", loss: "120000" }).amount, 120000);
+// gratuity 5,00,000 payable 1 Jan 2026, paid 11 Apr 2026 (100 days) -> 10% x 100/365
+eq("gratuity", rule("gratuity").compute({ amount: "500000", payable: "2026-01-01", paid: "2026-04-11" }).amount, 500000 * 0.10 * 100 / 365);
+eq("gratuity on time", rule("gratuity").compute({ amount: "500000", payable: "2026-01-01", paid: "2026-01-25" }).amount, 0);
+eq("pension", rule("pension-delay").compute({ amount: "60000", due: "2026-10-01", paid: "2026-10-31" }).amount, 60000 * 0.08 * 30 / 365);
+// dividend declared 1 Aug, due 31 Aug, paid 30 Sep (30 days) at 18%
+eq("dividend", rule("dividend").compute({ amount: "10000", declared: "2026-08-01", paid: "2026-09-30" }).amount, 10000 * 0.18 * 30 / 365);
+eq("baggage domestic cap", rule("baggage").compute({ route: "dom", loss: "45000" }).amount, 20000);
+eq("baggage domestic small", rule("baggage").compute({ route: "dom", loss: "8000" }).amount, 8000);
+eq("baggage intl", rule("baggage").compute({ route: "intl", loss: "500000", sdr: "115" }).amount, 1519 * 115);
+// --- insurance maturity: due 1 Jun, paid 1 Jul (30 days) at 8.25%
+eq("maturity", rule("insurance-claim").compute({ kind: "maturity", amount: "1000000", clock: "2026-06-01", paid: "2026-07-01", rate: "6.25" }).amount, 1000000 * 0.0825 * 30 / 365);
+is("cashless info", rule("insurance-claim").compute({ kind: "cashless" }).info === true);
+// --- RERA states
+eq("RERA UP", rule("rera-possession").compute({ paid: "5000000", promised: "2026-01-01", got: "2027-01-01", state: "UP", mclr: "9" }).amount, 500000);
+eq("RERA other", rule("rera-possession").compute({ paid: "5000000", promised: "2026-01-01", got: "2027-01-01", state: "XX", rate: "12" }).amount, 600000);
+// --- electricity by state
+eq("AP fuse rural late", pw.compute({ state: "AP", ev: "fuse", area: "r", hours: "14" }).amount, 100);
+eq("MH fuse urban 6h", pw.compute({ state: "MH", ev: "fuse", area: "u", hours: "6" }).amount, 150);
+eq("MH fuse cap", pw.compute({ state: "MH", ev: "fuse", area: "u", hours: "30" }).amount, 500);
+eq("MH connection 10 days late", pw.compute({ state: "MH", ev: "conn", area: "u", from: "2026-10-01", to: "2026-10-18" }).amount, 100);
+is("AP no conn row", pw.compute({ state: "AP", ev: "conn", area: "u", from: "2026-10-01" }).info === true);
+// --- escalation helpers
+is("escalation date RBI 30d", U.iso(C.escalationDate(rule("credit-report"), "2026-11-01")) === "2026-12-01");
+is("escalation date SEBI 21d", U.iso(C.escalationDate(rule("mf-redemption"), "2026-11-01")) === "2026-11-22");
+is("escalation letter", C.buildEscalation(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" }), "2026-11-20").indexOf("RBI Ombudsman") > 0);
+is("ics", C.buildICS(rule("credit-report"), "2026-11-01").indexOf("DTSTART;VALUE=DATE:20261201") > 0);
 
 // --- every rule produces a letter when money is owed, and every rule has a source URL
 C.RULES.forEach(function (x) { is("source " + x.id, /^https:\/\//.test(x.source.url)); is("escalation " + x.id, x.escalate.length > 0); });
