@@ -54,6 +54,15 @@
     }
     return d;
   }
+  // number of months "or part of a month" from start to end
+  function monthsOrPart(start, end) {
+    if (end <= start) return 0;
+    var m = (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + (end.getUTCMonth() - start.getUTCMonth());
+    var probe = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + m, start.getUTCDate()));
+    if (probe > end) m--;
+    probe = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + m, start.getUTCDate()));
+    return probe < end ? m + 1 : m;
+  }
   function parseHolidays(text) {
     var out = {};
     String(text || "").split(/[\s,;]+/).forEach(function (t) { if (D(t)) out[t] = true; });
@@ -101,6 +110,23 @@
       "Send the buyer a written demand quoting Sections 15–16 of the MSMED Act.",
       "File on MSME Samadhaan (samadhaan.msme.gov.in); the State Facilitation Council decides the case."
     ],
+    tax: [
+      "Check the refund intimation for the interest line; if it is missing or short, raise a grievance on the e-filing portal (incometax.gov.in → e-Nivaran).",
+      "If unresolved, file on CPGRAMS (pgportal.gov.in)."
+    ],
+    gst: [
+      "Write to the proper officer quoting Section 56 of the CGST Act and the dates below.",
+      "Raise a grievance on the GST self-service portal (selfservice.gstsystem.in); High Courts regularly order this interest when it is withheld."
+    ],
+    epfo: [
+      "Raise a grievance on EPFiGMS (epfigms.gov.in) quoting the claim ID and the 20-day limit.",
+      "If unresolved, file on CPGRAMS (pgportal.gov.in); a District Consumer Commission can also award interest for delay."
+    ],
+    power: [
+      "Complain to your DISCOM (call 1912) and note the complaint number and time.",
+      "Claim the compensation in writing; if refused, file with the DISCOM's Consumer Grievance Redressal Forum (CGRF).",
+      "If still unresolved, appeal to the Vidyut Ombudsman, Telangana."
+    ],
     trai: [
       "Complain to the telecom operator's complaint centre and note the docket number.",
       "If unresolved, appeal to the operator's Appellate Authority; you can also contact the National Consumer Helpline (1915 or consumerhelpline.gov.in)."
@@ -120,6 +146,22 @@
     nach:       { label: "NACH (auto-debit / ECS): delay in credit or reversal", tat: 1, te: "NACH (ఆటో-డెబిట్): జమ లేదా తిరిగి రావడంలో ఆలస్యం" },
     ppi_onus:   { label: "Wallet (PPI) on-us payment: debited, not completed", tat: 1, te: "వాలెట్ (PPI) చెల్లింపు: తగ్గింది, పూర్తి కాలేదు" }
   };
+
+
+  // TSERC Regulation 5 of 2016, Guaranteed Standards (hours or days; ₹ single consumer / each when many affected)
+  var POWER = {
+    fuse:    { label: "Fuse-off call not attended", kind: "hours", u: 4, r: 8, single: 200, many: 100, te: "ఫ్యూజ్ పోయిన ఫిర్యాదు పట్టించుకోలేదు" },
+    line:    { label: "Overhead line or cable breakdown not repaired", kind: "hours", u: 6, r: 24, single: 200, many: 100, te: "ఓవర్‌హెడ్ లైన్ / కేబుల్ బ్రేక్‌డౌన్" },
+    ug:      { label: "Underground cable breakdown not repaired", kind: "hours", u: 12, r: 48, single: 200, many: 100, te: "భూగర్భ కేబుల్ బ్రేక్‌డౌన్" },
+    dt:      { label: "Distribution transformer failure not replaced", kind: "hours", u: 24, r: 48, single: 400, many: 200, te: "ట్రాన్స్‌ఫార్మర్ వైఫల్యం" },
+    sched:   { label: "Scheduled outage longer than 12 hours", kind: "hours", u: 12, r: 12, single: 400, many: 200, te: "షెడ్యూల్ కోత 12 గంటలకు మించింది" },
+    volt:    { label: "Voltage problem not fixed (no network expansion needed)", kind: "days", u: 10, r: 10, single: 200, many: 100, te: "వోల్టేజ్ సమస్య పరిష్కరించలేదు" },
+    meter:   { label: "Faulty meter (slow, fast or stuck) not inspected", kind: "days", u: 7, r: 15, single: 200, many: null, te: "లోపభూయిష్ట మీటర్ తనిఖీ చేయలేదు" },
+    conn:    { label: "New connection not released after payment (from existing network)", kind: "days", u: 30, r: 30, single: 200, many: null, te: "చెల్లింపు తర్వాత కొత్త కనెక్షన్ ఇవ్వలేదు" },
+    title:   { label: "Change of name (title transfer) not done", kind: "days", u: 7, r: 7, single: 200, many: null, te: "పేరు మార్పు చేయలేదు" },
+    shift:   { label: "Meter or service line not shifted", kind: "days", u: 7, r: 7, single: 200, many: null, te: "మీటర్ / సర్వీస్ లైన్ మార్చలేదు" }
+  };
+  var POWER_OPTS = Object.keys(POWER).map(function (k) { return { value: k, label: POWER[k].label, label_te: POWER[k].te }; });
 
   var RULES = [
     /* 1 ---------------------------------------------------------------- */
@@ -340,6 +382,72 @@
       }
     },
 
+
+    /* 4b --------------------------------------------------------------- */
+    {
+      id: "deceased-claim",
+      sector: "Banking & payments",
+      sector_te: "బ్యాంకింగ్ & చెల్లింపులు",
+      title: "Bank slow to settle a deceased family member's account or locker",
+      title_te: "మరణించిన కుటుంబ సభ్యుని ఖాతా / లాకర్ క్లెయిమ్ బ్యాంకు ఆలస్యం",
+      blurb: "Bank Rate + 4% interest, or ₹5,000 a day for lockers",
+      blurb_te: "బ్యాంక్ రేట్ + 4% వడ్డీ, లాకర్‌కు రోజుకు ₹5,000",
+      regulator: "RBI",
+      source: {
+        name: "RBI (Settlement of Claims in respect of Deceased Customers of Banks) Directions, 2025, 26 Sep 2025 (paras 31–34); banks to implement by 31 Mar 2026",
+        url: "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12901&Mode=0"
+      },
+      escalate: ESC.rbi,
+      fields: [
+        { id: "kind", type: "select", label: "What is the claim for?", label_te: "క్లెయిమ్ దేనికి?", options: [
+          { value: "dep", label: "Deposit accounts (savings, current, FD)", label_te: "డిపాజిట్ ఖాతాలు (సేవింగ్స్, కరెంట్, FD)" },
+          { value: "locker", label: "Safe deposit locker or articles in safe custody", label_te: "సేఫ్ డిపాజిట్ లాకర్ లేదా భద్రపరిచిన వస్తువులు" }
+        ] },
+        { id: "docs", type: "date", label: "Date the bank received all the required documents", label_te: "అవసరమైన అన్ని పత్రాలు బ్యాంకుకు అందిన తేదీ", required: true },
+        { id: "done", type: "date", label: "Deposits: date the money was paid · Locker: date the bank fixed the inventory date (blank if still pending)", label_te: "డబ్బు చెల్లించిన / లాకర్ తేదీ నిర్ణయించిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
+        { id: "amount", showIf: function (v) { return v.kind !== "locker"; }, type: "number", label: "Claim amount (₹)", label_te: "క్లెయిమ్ మొత్తం (₹)" },
+        { id: "rate", showIf: function (v) { return v.kind !== "locker"; }, type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", label_te: "RBI బ్యాంక్ రేట్ %", default: String(CURRENT_BANK_RATE) }
+      ],
+      compute: function (v) {
+        var docs = D(v.docs);
+        if (!docs) return { error: "Enter the date all documents were received." };
+        var due = addDays(docs, 15);
+        var pending = !D(v.done);
+        var end = pending ? today() : D(v.done);
+        var late = Math.max(0, diffDays(due, end));
+        var res, amount;
+        if (v.kind === "locker") {
+          amount = late * 5000;
+          res = {
+            amount: amount, lateDays: late, due: due, pending: pending,
+            lines: ["Deadline (15 calendar days): " + fmt(due), (pending ? "Still pending as of " : "Inventory date fixed on ") + fmt(end), "Days late: " + late + " × ₹5,000 = " + inr(amount)],
+            notes: ["Within 15 days the bank must process the claim and tell you the date for taking an inventory of the locker or articles."]
+          };
+        } else {
+          var amt = num(v.amount);
+          if (!(amt > 0)) return { error: "Enter the claim amount." };
+          var rate = num(v.rate); if (!isFinite(rate)) rate = CURRENT_BANK_RATE;
+          amount = round2(amt * (rate + 4) / 100 * late / 365);
+          res = {
+            amount: amount, lateDays: late, due: due, pending: pending,
+            lines: ["Deadline (15 calendar days): " + fmt(due), (pending ? "Still unpaid as of " : "Paid on ") + fmt(end), "Rate: Bank Rate " + rate + "% + 4% = " + (rate + 4) + "% a year (this is the minimum)", inr(amt) + " × " + (rate + 4) + "% × " + late + "/365 = " + inr(amount)],
+            notes: ["Payable where the delay is caused by the bank. The bank must use RBI's standard claim forms and cannot ask for a succession certificate below its threshold (at least ₹15 lakh)."]
+          };
+        }
+        res.notes.push("Covers all commercial and co-operative banks. Government schemes run through banks, such as PPF and SCSS, follow their own rules.");
+        if (pending) res.notes.unshift("Still pending: the amount keeps growing every day.");
+        res.letter = {
+          subject: "Compensation for delay in settling deceased customer's claim — RBI Directions 2025",
+          facts: [
+            "All documents for the claim on the " + (v.kind === "locker" ? "safe deposit locker / articles in safe custody" : "deposit accounts") + " of the deceased customer were submitted and received on " + fmt(docs) + ".",
+            "Under the RBI (Settlement of Claims in respect of Deceased Customers of Banks) Directions, 2025, this had to be completed within 15 calendar days, that is by " + fmt(due) + ".",
+            pending ? "As of today it has not been completed." : "It was completed only on " + fmt(end) + "."
+          ],
+          ask: "Please pay compensation of " + inr(amount) + (v.kind === "locker" ? " (₹5,000 per day for " + late + " days)" : " at Bank Rate plus 4% for " + late + " days") + (pending ? ", continuing until completion" : "") + "."
+        };
+        return res;
+      }
+    },
     /* 5 ---------------------------------------------------------------- */
     {
       id: "insurance-claim",
@@ -710,6 +818,232 @@
       }
     },
 
+
+    /* 9b --------------------------------------------------------------- */
+    {
+      id: "income-tax-refund",
+      sector: "Taxes",
+      sector_te: "పన్నులు",
+      title: "Income tax refund paid without full interest",
+      title_te: "ఆదాయపు పన్ను రీఫండ్‌పై పూర్తి వడ్డీ రాలేదు",
+      blurb: "0.5% for every month or part of a month",
+      blurb_te: "ప్రతి నెలకు లేదా నెలలో భాగానికి 0.5%",
+      regulator: "Income Tax",
+      source: {
+        name: "Income-tax Act, 1961, Section 244A (income up to FY 2025-26); Income-tax Act, 2025, Section 437 (tax year 2026-27 onward) — interest on refunds at 0.5% a month or part of a month",
+        url: "https://www.incometaxindia.gov.in/w/section-437-6"
+      },
+      escalate: ESC.tax,
+      fields: [
+        { id: "fy", type: "select", label: "Financial year of the income", label_te: "ఆదాయ ఆర్థిక సంవత్సరం", options: [
+          { value: "2025", label: "2025-26", label_te: "2025-26" },
+          { value: "2024", label: "2024-25", label_te: "2024-25" },
+          { value: "2023", label: "2023-24", label_te: "2023-24" },
+          { value: "2026", label: "2026-27", label_te: "2026-27" }
+        ] },
+        { id: "refund", type: "number", label: "Refund amount (₹, from TDS or advance tax)", label_te: "రీఫండ్ మొత్తం (₹)", required: true },
+        { id: "late", type: "check", label: "I filed the return after the due date", label_te: "గడువు తర్వాత రిటర్న్ దాఖలు చేశాను" },
+        { id: "filed", showIf: function (v) { return !!v.late; }, type: "date", label: "Date the return was filed", label_te: "రిటర్న్ దాఖలు చేసిన తేదీ" },
+        { id: "got", type: "date", label: "Date the refund was granted (blank if still pending)", label_te: "రీఫండ్ మంజూరైన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
+        { id: "paid_int", type: "number", label: "Interest already included in the refund (₹, optional)", label_te: "రీఫండ్‌లో ఇప్పటికే ఇచ్చిన వడ్డీ (₹, ఐచ్ఛికం)" }
+      ],
+      compute: function (v) {
+        var amt = num(v.refund);
+        if (!(amt > 0)) return { error: "Enter the refund amount." };
+        var fyEnd = +(v.fy || "2025") + 1;
+        var start = v.late ? D(v.filed) : D(fyEnd + "-04-01");
+        if (!start) return { error: "Enter the date the return was filed." };
+        var pending = !D(v.got);
+        var end = pending ? today() : D(v.got);
+        var months = monthsOrPart(start, end);
+        var due = round2(amt * 0.005 * months);
+        var paid = num(v.paid_int); if (!(paid > 0)) paid = 0;
+        var gap = round2(Math.max(0, due - paid));
+        var lines = [
+          "Interest runs from " + fmt(start) + (v.late ? " (date of filing, as the return was late)" : " (1 April after the financial year)") + " to " + fmt(end),
+          months + " month(s) or part × 0.5% × " + inr(amt) + " = " + inr(due)
+        ];
+        if (paid > 0) lines.push("Already paid: " + inr(paid) + " · Short by: " + inr(gap));
+        var res = {
+          amount: paid > 0 ? gap : due, pending: pending, lines: lines,
+          notes: [
+            "The department adds this interest on its own; use this check to confirm the amount in your refund intimation.",
+            "No interest is due if the refund is less than 10% of the tax finally determined. Refunds of self-assessment tax earn interest from the date of filing or payment, whichever is later.",
+            "Any period of delay caused by you (for example a late response to a notice) is excluded."
+          ]
+        };
+        if (pending) res.notes.unshift("Still pending: another 0.5% is added each month.");
+        res.letter = {
+          subject: "Short payment of interest on income tax refund for FY " + v.fy + "-" + String(fyEnd).slice(2),
+          facts: [
+            "A refund of " + inr(amt) + " is due to me for FY " + v.fy + "-" + String(fyEnd).slice(2) + ".",
+            "Interest at 0.5% for every month or part of a month from " + fmt(start) + " to " + fmt(end) + " works out to " + inr(due) + " for " + months + " months." + (paid > 0 ? " Only " + inr(paid) + " has been allowed." : "")
+          ],
+          ask: "Please allow the balance interest of " + inr(paid > 0 ? gap : due) + " under the interest-on-refund provision of the Income-tax Act."
+        };
+        return res;
+      }
+    },
+
+    /* 9c --------------------------------------------------------------- */
+    {
+      id: "gst-refund",
+      sector: "Taxes",
+      sector_te: "పన్నులు",
+      title: "GST refund paid after 60 days",
+      title_te: "60 రోజుల తర్వాత GST రీఫండ్",
+      blurb: "6% a year (9% after an appeal order)",
+      blurb_te: "సంవత్సరానికి 6% (అప్పీల్ ఆదేశం తర్వాత 9%)",
+      regulator: "GST",
+      source: {
+        name: "Central Goods and Services Tax Act, 2017, Section 56, with Notification 13/2017–Central Tax (rates 6% and 9%)",
+        url: "https://future.indiankanoon.org/doc/39491391"
+      },
+      escalate: ESC.gst,
+      fields: [
+        { id: "amount", type: "number", label: "Refund amount (₹)", label_te: "రీఫండ్ మొత్తం (₹)", required: true },
+        { id: "applied", type: "date", label: "Date the complete refund application was received", label_te: "పూర్తి రీఫండ్ దరఖాస్తు అందిన తేదీ", required: true },
+        { id: "got", type: "date", label: "Date the refund was credited (blank if still pending)", label_te: "రీఫండ్ జమ అయిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
+        { id: "appeal", type: "check", label: "The refund follows an order of an appellate authority, tribunal or court (9%)", label_te: "అప్పీల్ / ట్రిబ్యునల్ / కోర్టు ఆదేశం ప్రకారం రీఫండ్ (9%)" }
+      ],
+      compute: function (v) {
+        var amt = num(v.amount), app = D(v.applied);
+        if (!(amt > 0)) return { error: "Enter the refund amount." };
+        if (!app) return { error: "Enter the application date." };
+        var due = addDays(app, 60);
+        var pending = !D(v.got);
+        var end = pending ? today() : D(v.got);
+        var late = Math.max(0, diffDays(due, end));
+        var rate = v.appeal ? 9 : 6;
+        var interest = round2(amt * rate / 100 * late / 365);
+        var res = {
+          amount: interest, lateDays: late, due: due, pending: pending,
+          lines: ["Refund due within 60 days: " + fmt(due), (pending ? "Still pending as of " : "Credited on ") + fmt(end), inr(amt) + " × " + rate + "% × " + late + "/365 = " + inr(interest)],
+          notes: [
+            "Interest runs from the day after the 60 days end until the refund is credited.",
+            "The 9% rate applies where the refund arises from an order of an appellate authority, tribunal or court that has become final, counted from 60 days after the follow-up application."
+          ]
+        };
+        if (pending) res.notes.unshift("Still pending: interest keeps growing every day.");
+        res.letter = {
+          subject: "Interest on delayed GST refund — Section 56, CGST Act 2017",
+          facts: ["Our complete refund application for " + inr(amt) + " was received on " + fmt(app) + ".", "Under Section 56 of the CGST Act, the refund was due by " + fmt(due) + ".", pending ? "As of today it has not been credited." : "It was credited only on " + fmt(end) + "."],
+          ask: "Please sanction interest of " + inr(interest) + " at " + rate + "% a year for " + late + " days of delay" + (pending ? ", along with the refund, continuing until payment" : "") + "."
+        };
+        return res;
+      }
+    },
+
+    /* 9d --------------------------------------------------------------- */
+    {
+      id: "epf-claim",
+      sector: "Employment",
+      sector_te: "ఉద్యోగం",
+      title: "PF (EPF) claim not settled in 20 days",
+      title_te: "PF క్లెయిమ్ 20 రోజుల్లో పరిష్కరించలేదు",
+      blurb: "12% a year penal interest on the claim",
+      blurb_te: "క్లెయిమ్‌పై సంవత్సరానికి 12% జరిమానా వడ్డీ",
+      regulator: "EPFO",
+      source: {
+        name: "Employees' Provident Funds Scheme, 1952, para 72(7) (20 days; penal interest 12% a year); carried into the EPF Scheme, 2026 notified 29 Jun 2026",
+        url: "https://future.indiankanoon.org/doc/22174902"
+      },
+      escalate: ESC.epfo,
+      fields: [
+        { id: "amount", type: "number", label: "Claim amount (₹)", label_te: "క్లెయిమ్ మొత్తం (₹)", required: true },
+        { id: "filed", type: "date", label: "Date the complete claim reached EPFO", label_te: "పూర్తి క్లెయిమ్ EPFO కి అందిన తేదీ", required: true },
+        { id: "got", type: "date", label: "Date the money reached your bank (blank if still pending)", label_te: "డబ్బు బ్యాంకుకు చేరిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" }
+      ],
+      compute: function (v) {
+        var amt = num(v.amount), filed = D(v.filed);
+        if (!(amt > 0)) return { error: "Enter the claim amount." };
+        if (!filed) return { error: "Enter the date the claim reached EPFO." };
+        var due = addDays(filed, 20);
+        var pending = !D(v.got);
+        var end = pending ? today() : D(v.got);
+        var late = Math.max(0, diffDays(due, end));
+        var interest = round2(amt * 0.12 * late / 365);
+        var res = {
+          amount: interest, lateDays: late, due: due, pending: pending,
+          lines: ["Deadline (20 days): " + fmt(due), (pending ? "Still pending as of " : "Received on ") + fmt(end), inr(amt) + " × 12% × " + late + "/365 = " + inr(interest)],
+          notes: [
+            "The scheme charges this penal interest for delay without sufficient cause and recovers it from the salary of the officer responsible.",
+            "Payment to the member is not automatic: ask for it in your grievance. Consumer Commissions have also ordered EPFO to pay interest for delays beyond 20 days."
+          ]
+        };
+        if (pending) res.notes.unshift("Still pending: interest keeps growing every day.");
+        res.letter = {
+          subject: "Penal interest for delay in settling PF claim — EPF Scheme para 72(7)",
+          facts: ["My complete PF claim for " + inr(amt) + " reached EPFO on " + fmt(filed) + ".", "Under para 72(7) of the EPF Scheme, it had to be settled within 20 days, that is by " + fmt(due) + ".", pending ? "As of today it has not been settled." : "It was settled only on " + fmt(end) + "."],
+          ask: "Please pay penal interest of " + inr(interest) + " at 12% a year for " + late + " days of delay" + (pending ? ", along with the claim amount" : "") + "."
+        };
+        return res;
+      }
+    },
+
+    /* 9e --------------------------------------------------------------- */
+    {
+      id: "power-telangana",
+      sector: "Electricity — Telangana",
+      sector_te: "విద్యుత్ — తెలంగాణ",
+      title: "Power cut, meter or new connection not fixed in time (Telangana)",
+      title_te: "విద్యుత్ అంతరాయం, మీటర్ లేదా కొత్త కనెక్షన్ ఆలస్యం (తెలంగాణ)",
+      blurb: "₹100–₹400 a case, or a fixed amount per day",
+      blurb_te: "ఒక్కో కేసుకు ₹100–₹400, లేదా రోజుకు నిర్ణీత మొత్తం",
+      regulator: "TGERC",
+      source: {
+        name: "TSERC (now TGERC) Regulation No. 5 of 2016, 16 Jul 2016 — Licensees' Standards of Performance, Guaranteed Standards and compensation (listed on the TGERC regulations page; check later amendments)",
+        url: "https://tgerc.telangana.gov.in/final.php"
+      },
+      escalate: ESC.power,
+      fields: [
+        { id: "ev", type: "select", label: "What happened?", label_te: "ఏమి జరిగింది?", options: POWER_OPTS },
+        { id: "area", type: "select", label: "Area", label_te: "ప్రాంతం", options: [
+          { value: "u", label: "City or town", label_te: "నగరం / పట్టణం" },
+          { value: "r", label: "Rural", label_te: "గ్రామీణ" }
+        ] },
+        { id: "many", showIf: function (v) { return POWER[v.ev || "fuse"].many != null; }, type: "check", label: "The problem affected many consumers, not just me", label_te: "సమస్య నాకే కాదు, చాలా మందిని ప్రభావితం చేసింది" },
+        { id: "hours", showIf: function (v) { return POWER[v.ev || "fuse"].kind === "hours"; }, type: "number", label: "Hours taken to restore supply (from your complaint)", label_te: "సరఫరా పునరుద్ధరణకు పట్టిన గంటలు (ఫిర్యాదు నుండి)" },
+        { id: "from", showIf: function (v) { return POWER[v.ev || "fuse"].kind === "days"; }, type: "date", label: "Date of complaint, application or payment (when the clock starts)", label_te: "ఫిర్యాదు / దరఖాస్తు / చెల్లింపు తేదీ" },
+        { id: "to", showIf: function (v) { return POWER[v.ev || "fuse"].kind === "days"; }, type: "date", label: "Date it was done (blank if still pending)", label_te: "పని పూర్తైన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" }
+      ],
+      compute: function (v) {
+        var e = POWER[v.ev || "fuse"];
+        var rural = v.area === "r";
+        var limit = rural ? e.r : e.u;
+        var rate = v.many && e.many != null ? e.many : e.single;
+        var res;
+        if (e.kind === "hours") {
+          var h = num(v.hours);
+          if (!(h > 0)) return { error: "Enter the hours taken to restore supply." };
+          var owed = h > limit ? rate : 0;
+          res = {
+            amount: owed, lines: ["Standard: within " + limit + " hours (" + (rural ? "rural" : "city or town") + ")", "Took " + h + " hours — " + (owed ? "standard missed: " + inr(rate) + " per case" + (v.many ? " for each affected consumer" : "") : "within the standard")],
+            notes: []
+          };
+        } else {
+          var from = D(v.from);
+          if (!from) return { error: "Enter the date the clock starts." };
+          var due = addDays(from, limit);
+          var pending = !D(v.to);
+          var end = pending ? today() : D(v.to);
+          var late = Math.max(0, diffDays(due, end));
+          res = {
+            amount: late * rate, lateDays: late, due: due, pending: pending,
+            lines: ["Standard: within " + limit + " days", (pending ? "Still pending as of " : "Done on ") + fmt(end), "Days late: " + late + " × " + inr(rate) + " = " + inr(late * rate)],
+            notes: []
+          };
+          if (pending) res.notes.push("Still pending: " + inr(rate) + " more for every further day.");
+        }
+        res.notes.push("Claim it in writing: the DISCOM gets a hearing before compensation is fixed, and it is then adjusted in your electricity bill. Keep the complaint number and time as proof.", "This uses the TGERC standards of performance; supply-on-request rules were amended in 2026, so check the latest timelines for new connections.");
+        res.letter = {
+          subject: "Compensation under TGERC Standards of Performance — " + e.label,
+          facts: ["Event: " + e.label + " (" + (rural ? "rural" : "city or town") + " area).", "The guaranteed standard under TSERC/TGERC Regulation No. 5 of 2016 is " + limit + (e.kind === "hours" ? " hours." : " days.")],
+          ask: "Please adjust compensation of " + inr(res.amount) + " in my next electricity bill."
+        };
+        return res;
+      }
+    },
     /* 10 --------------------------------------------------------------- */
     {
       id: "msme-payment",
@@ -870,7 +1204,7 @@
     RULEBOOK_VERIFIED: RULEBOOK_VERIFIED,
     CURRENT_BANK_RATE: CURRENT_BANK_RATE,
     buildLetter: buildLetter,
-    _util: { D: D, iso: iso, fmt: fmt, addDays: addDays, diffDays: diffDays, addWorkingDays: addWorkingDays, parseHolidays: parseHolidays, inr: inr, today: today }
+    _util: { monthsOrPart: monthsOrPart, D: D, iso: iso, fmt: fmt, addDays: addDays, diffDays: diffDays, addWorkingDays: addWorkingDays, parseHolidays: parseHolidays, inr: inr, today: today }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.Compensify = API;

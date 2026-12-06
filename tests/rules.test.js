@@ -101,6 +101,34 @@ is("MSME cap 45 days", U.iso(r.due) === "2026-02-15" && r.amount === 0);
 eq("postpaid rebate", rule("telecom-outage").compute({ plan: "post", days: "3", rent: "600", cycle: "30" }).amount, 60);
 eq("prepaid days", rule("telecom-outage").compute({ plan: "pre", days: "2" }).unitDays, 2);
 
+// --- deceased claims: docs 1 Nov, due 16 Nov, paid 26 Nov (10 days) at 10.25% on 5,00,000
+r = rule("deceased-claim").compute({ kind: "dep", docs: "2026-11-01", done: "2026-11-26", amount: "500000", rate: "6.25" });
+eq("deceased deposit", r.amount, 500000 * 0.1025 * 10 / 365);
+eq("deceased locker", rule("deceased-claim").compute({ kind: "locker", docs: "2026-11-01", done: "2026-11-21" }).amount, 25000);
+
+// --- income tax: FY 2025-26, on time, from 1 Apr 2026 to 15 Aug 2026 = 5 months, 0.5% x 5 on 40,000 = 1,000
+eq("months or part", U.monthsOrPart(U.D("2026-04-01"), U.D("2026-08-15")), 5);
+eq("months exact", U.monthsOrPart(U.D("2026-04-01"), U.D("2026-07-01")), 3);
+eq("IT refund", rule("income-tax-refund").compute({ fy: "2025", refund: "40000", got: "2026-08-15" }).amount, 1000);
+eq("IT refund short", rule("income-tax-refund").compute({ fy: "2025", refund: "40000", got: "2026-08-15", paid_int: "800" }).amount, 200);
+// late filer: filed 10 Oct 2026, refund 5 Dec 2026 -> 2 months (10 Oct-10 Dec covers it) -> 400
+eq("IT late filer", rule("income-tax-refund").compute({ fy: "2025", refund: "40000", late: true, filed: "2026-10-10", got: "2026-12-05" }).amount, 400);
+
+// --- GST: applied 1 Jan, due 2 Mar, got 1 Apr (30 days) at 6% on 10,00,000
+eq("GST 6%", rule("gst-refund").compute({ amount: "1000000", applied: "2026-01-01", got: "2026-04-01" }).amount, 1000000 * 0.06 * 30 / 365);
+eq("GST 9%", rule("gst-refund").compute({ amount: "1000000", applied: "2026-01-01", got: "2026-04-01", appeal: true }).amount, 1000000 * 0.09 * 30 / 365);
+
+// --- EPF: filed 1 Oct, due 21 Oct, got 31 Oct (10 days) at 12% on 3,00,000
+eq("EPF", rule("epf-claim").compute({ amount: "300000", filed: "2026-10-01", got: "2026-10-31" }).amount, 300000 * 0.12 * 10 / 365);
+
+// --- Telangana power
+var pw = rule("power-telangana");
+eq("fuse urban late", pw.compute({ ev: "fuse", area: "u", hours: "6" }).amount, 200);
+eq("fuse rural ok", pw.compute({ ev: "fuse", area: "r", hours: "6" }).amount, 0);
+eq("transformer many", pw.compute({ ev: "dt", area: "u", hours: "30", many: true }).amount, 200);
+eq("new connection", pw.compute({ ev: "conn", area: "u", from: "2026-10-01", to: "2026-11-10" }).amount, 2000);
+eq("meter rural", pw.compute({ ev: "meter", area: "r", from: "2026-10-01", to: "2026-10-20" }).amount, 800);
+
 // --- every rule produces a letter when money is owed, and every rule has a source URL
 C.RULES.forEach(function (x) { is("source " + x.id, /^https:\/\//.test(x.source.url)); is("escalation " + x.id, x.escalate.length > 0); });
 is("letter text", C.buildLetter(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" })).indexOf("₹1,500") > 0);

@@ -14,7 +14,7 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 
 **First released: 6 December 2026** · Author: Dr. Jaideep Rao M. (ORCID [0009-0003-7421-8280](https://orcid.org/0009-0003-7421-8280))
 
-## What it checks (version 1.0)
+## What it checks (version 1.1 — 16 checks)
 
 | Sector | Situation | What is owed | Rule |
 |---|---|---|---|
@@ -22,11 +22,16 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 | Banking | Property documents not returned after loan closure | ₹5,000 per day after 30 days | RBI circular, 13 Sep 2023 |
 | Banking | Credit card not closed on request | ₹500 per day after 7 working days | RBI Card Master Direction, para 8(a) |
 | Banking | Credit report error not corrected | ₹100 per day after 30 days | RBI circular, 26 Oct 2023 |
+| Banking | Deceased family member's account or locker claim settled late | Bank Rate + 4%, or ₹5,000 per day for lockers, after 15 days | RBI Directions, 26 Sep 2025 |
 | Insurance | Claim paid late (health, life, general) | Interest at Bank Rate + 2% from intimation | IRDAI PPHI Regulations 2024 and Master Circulars |
 | Investments | Mutual fund redemption or dividend paid late | 15% a year for the delay | SEBI circular, 25 Nov 2022 |
 | Investments | IPO money not unblocked by T+2 | Higher of ₹100 a day or 15% a year | SEBI circular, 9 Aug 2023 |
 | Air travel | Cancellation, denied boarding, downgrade | Up to ₹20,000, or a share of the fare | DGCA CAR Section 3, Series M, Part IV |
 | Housing | Possession delayed by the builder | Interest at your State's RERA rate | RERA Act 2016, Section 18(1) |
+| Taxes | Income tax refund paid without full interest | 0.5% per month or part | Income-tax Act 1961 s.244A; 2025 Act s.437 |
+| Taxes | GST refund paid after 60 days | 6% a year (9% after an appeal order) | CGST Act 2017, Section 56 |
+| Employment | PF claim not settled in 20 days | 12% a year penal interest | EPF Scheme para 72(7) |
+| Electricity (Telangana) | Power cut, meter, new connection or name change not done in time | ₹100–₹400 a case, or per day | TGERC Regulation 5 of 2016 |
 | Small business | Buyer paid an MSME invoice late | 3 × Bank Rate, compounded monthly | MSMED Act 2006, Sections 15–16 |
 | Telecom | Network outage over 24 hours | Rent rebate or validity extension | TRAI QoS Regulations 2024, amended 2026 |
 
