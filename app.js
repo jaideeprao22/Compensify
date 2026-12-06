@@ -8,6 +8,7 @@
   var U = C._util;
   var lang = "en";
   try { lang = localStorage.getItem("compensify-lang") || "en"; } catch (e) {}
+  if (lang !== "hi") lang = "en";
   var current = null;
   var values = {};
 
@@ -77,62 +78,16 @@
       firm: "यह अवधि नियामक ने तय की है।", soft: "यह एक उचित अवधि है; कोई तय अवधि निर्धारित नहीं है।",
       letter2: "आपका एस्केलेशन पत्र", copy2: "एस्केलेशन पत्र कॉपी करें", ics: "मेरे कैलेंडर में रिमाइंडर जोड़ें",
       lang_note: "हिसाब का विवरण, नियम और शिकायत पत्र अंग्रेज़ी में रहते हैं — बैंक और बीमा कंपनियाँ अंग्रेज़ी पत्र स्वीकार करती हैं।"
-    },
-    te: {
-      badge: "ఉచితం · సైన్-అప్ అవసరం లేదు · మీ వివరాలు మీ ఫోన్‌లోనే · MIT License",
-      tagline: "భారతదేశపు మొదటి ఓపెన్-సోర్స్, అన్ని రంగాల పరిహార చెకర్",
-      intro: "బ్యాంకు, బీమా సంస్థ, ఫండ్ హౌస్, విమాన సంస్థ, బిల్డర్ లేదా టెలికాం సంస్థ నియంత్రణ సంస్థ నిర్ణయించిన గడువు దాటితే, మీకు డబ్బు చెల్లించాలి. ఏమి జరిగిందో ఎంచుకోండి, తేదీలు నమోదు చేయండి — Compensify ఖచ్చితమైన నియమం ప్రకారం మొత్తాన్ని లెక్కించి, ఫిర్యాదు లేఖను సిద్ధం చేస్తుంది.",
-      pick: "ఏమి తప్పు జరిగింది?",
-      back: "← అన్ని చెక్‌లు",
-      check: "మీ వివరాలు",
-      result: "మీకు రావలసినది",
-      owed: "మీకు రావాలి",
-      nothing: "ఇంకా ఏమీ రావలసి లేదు",
-      days_ext: "రోజుల అదనపు వ్యాలిడిటీ",
-      fill: "మొత్తం చూడటానికి అవసరమైన వివరాలు నింపండి.",
-      how: "ఎలా లెక్కించాము",
-      notes: "తెలుసుకోవలసినవి",
-      rule: "నియమం",
-      open: "అధికారిక మూలాన్ని తెరవండి",
-      steps: "ఎలా క్లెయిమ్ చేయాలి",
-      letter: "మీ ఫిర్యాదు లేఖ",
-      copy: "లేఖను కాపీ చేయండి",
-      copied: "కాపీ అయింది",
-      edit: "పంపే ముందు [చతురస్ర బ్రాకెట్ల] లోని భాగాలు నింపండి.",
-      verified: "అధికారిక మూలాలతో నియమాలు తనిఖీ చేసిన తేదీ",
-      disclaimer: "Compensify సమాచారం మాత్రమే ఇస్తుంది, న్యాయ సలహా కాదు. నియమాలు మారవచ్చు; క్లెయిమ్ చేసే ముందు లింక్ చేసిన మూలాన్ని చదవండి.",
-      released: "మొదటి విడుదల 6 డిసెంబర్ 2026",
-      license: "MIT లైసెన్స్ కింద ఓపెన్ సోర్స్",
-      source_code: "సోర్స్ కోడ్",
-      late: "రోజులు ఆలస్యం",
-      due: "గడువు",
-      search: "వెతకండి: బ్యాంకు, విమానం, PF, బీమా, విద్యుత్…",
-      none: "ఈ శోధనకు సరిపోయే చెక్ లేదు.",
-      mine: "నేను సేవ్ చేసిన క్లెయిమ్‌లు",
-      save: "ఈ క్లెయిమ్‌ను ఈ ఫోన్‌లో సేవ్ చేయండి",
-      saved: "సేవ్ అయింది",
-      remove: "తొలగించు",
-      plan: "వారు చెల్లించకపోతే: తదుపరి అడుగు",
-      sent: "మీరు ఫిర్యాదు పంపిన తేదీ",
-      esc_from: "ఈ తేదీ నుండి పై స్థాయికి వెళ్లవచ్చు",
-      esc_to: "ఎవరికి ఫిర్యాదు చేయాలి",
-      esc_now: "వేచి ఉండే గడువు ముగిసింది. ఈ రోజే పై స్థాయికి వెళ్లవచ్చు.",
-      firm: "ఈ గడువును నియంత్రణ సంస్థ నిర్ణయించింది.",
-      soft: "ఇది సహేతుకమైన గడువు; నిర్ణీత గడువు ఏదీ లేదు.",
-      letter2: "మీ ఎస్కలేషన్ లేఖ",
-      copy2: "ఎస్కలేషన్ లేఖను కాపీ చేయండి",
-      ics: "నా క్యాలెండర్‌లో రిమైండర్ చేర్చండి",
-      lang_note: "లెక్కింపు వివరాలు, నియమాలు మరియు ఫిర్యాదు లేఖ ఆంగ్లంలో ఉంటాయి — బ్యాంకులు, బీమా సంస్థలు ఆంగ్ల లేఖలను స్వీకరిస్తాయి."
     }
   };
   function t(k) { return (T[lang] && T[lang][k]) || T.en[k] || ""; }
   var I = window.CompensifyI18N || {};
   function dict(r) { return (I[lang] && I[lang].rules[r.id]) || {}; }
-  function sectorName(r) { if (lang === "te" && r.sector_te) return r.sector_te; return (I[lang] && I[lang].sectors[r.sector]) || r.sector; }
-  function title(r) { return (lang === "te" && r.title_te) || dict(r).t || r.title; }
-  function blurb(r) { return (lang === "te" && r.blurb_te) || dict(r).b || r.blurb; }
-  function flabel(r, f) { return (lang === "te" && f.label_te) || (dict(r).f || {})[f.id] || f.label; }
-  function olabel(r, f, o) { return (lang === "te" && o.label_te) || (((dict(r).o || {})[f.id]) || {})[o.value] || o.label; }
+  function sectorName(r) { return (I[lang] && I[lang].sectors[r.sector]) || r.sector; }
+  function title(r) { return dict(r).t || r.title; }
+  function blurb(r) { return dict(r).b || r.blurb; }
+  function flabel(r, f) { return (dict(r).f || {})[f.id] || f.label; }
+  function olabel(r, f, o) { return (((dict(r).o || {})[f.id]) || {})[o.value] || o.label; }
   var pending = null, query = "";
   function loadClaims() { try { return JSON.parse(localStorage.getItem("compensify-claims") || "[]"); } catch (e) { return []; } }
   function storeClaims(c) { try { localStorage.setItem("compensify-claims", JSON.stringify(c)); return true; } catch (e) { return false; } }
@@ -278,7 +233,7 @@
     lastRes = res;
     var big;
     if (res.unitDays) big = el("div", { class: "big" }, [el("span", { class: "amt", text: String(res.unitDays) }), el("span", { class: "unit", text: t("days_ext") })]);
-    else if (res.amount > 0) big = el("div", { class: "big" }, [el("span", { class: "amt", text: U.inr(res.amount) }), el("span", { class: "unit", text: t("owed") + (res.pending ? " — " + (lang === "te" ? "ఇంకా పెరుగుతోంది" : lang === "hi" ? "और बढ़ रहा है" : "and growing") : "") })]);
+    else if (res.amount > 0) big = el("div", { class: "big" }, [el("span", { class: "amt", text: U.inr(res.amount) }), el("span", { class: "unit", text: t("owed") + (res.pending ? " — " + (lang === "hi" ? "और बढ़ रहा है" : "and growing") : "") })]);
     else big = el("div", { class: "big zero" }, [el("span", { class: "amt", text: res.info ? "—" : "₹0" }), el("span", { class: "unit", text: t("nothing") })]);
     out.appendChild(big);
     if (res.lateDays > 0) out.appendChild(el("p", { class: "pill", text: res.lateDays + " " + t("late") + (res.due ? " · " + t("due") + ": " + U.fmt(res.due) : "") }));
@@ -334,7 +289,6 @@
     $("q").setAttribute("placeholder", t("search"));
     document.querySelectorAll("[data-t]").forEach(function (n) { n.textContent = t(n.getAttribute("data-t")); });
     $("lang-en").classList.toggle("on", lang === "en");
-    $("lang-te").classList.toggle("on", lang === "te");
     $("langnote").textContent = t("lang_note");
     $("langnote").hidden = !t("lang_note");
     $("verified-date").textContent = U.fmt(U.D(C.RULEBOOK_VERIFIED));
@@ -359,7 +313,6 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     $("lang-en").addEventListener("click", function () { setLang("en"); });
-    $("lang-te").addEventListener("click", function () { setLang("te"); });
     $("lang-hi").addEventListener("click", function () { setLang("hi"); });
     $("q").addEventListener("input", function () { query = $("q").value; if (!current) renderHome(); });
     $("sent").addEventListener("input", plan);

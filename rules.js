@@ -244,11 +244,8 @@
     {
       id: "failed-payment",
       sector: "Banking & payments",
-      sector_te: "బ్యాంకింగ్ & చెల్లింపులు",
       title: "Failed ATM, UPI, IMPS, card or AEPS transaction",
-      title_te: "విఫలమైన ATM, UPI, IMPS, కార్డు లేదా AEPS లావాదేవీ",
       blurb: "₹100 for every day the reversal is late",
-      blurb_te: "తిరిగి జమ ఆలస్యమైన ప్రతి రోజుకు ₹100",
       regulator: "RBI",
       source: {
         name: "RBI circular DPSS.CO.PD No.629/02.01.014/2019-20, 20 Sep 2019 — Harmonisation of TAT and customer compensation for failed transactions (Annex)",
@@ -256,10 +253,10 @@
       },
       escalate: ESC.rbi,
       fields: [
-        { id: "ptype", type: "select", label: "What happened?", label_te: "ఏమి జరిగింది?", options: Object.keys(PAYMENT_TYPES).map(function (k) { return { value: k, label: PAYMENT_TYPES[k].label, label_te: PAYMENT_TYPES[k].te }; }) },
-        { id: "txn", type: "date", label: "Transaction date", label_te: "లావాదేవీ తేదీ", required: true },
-        { id: "fixed", type: "date", label: "Date the money was reversed or credited (leave blank if still pending)", label_te: "డబ్బు తిరిగి జమ అయిన తేదీ (ఇంకా రాకపోతే ఖాళీగా వదలండి)" },
-        { id: "amount", type: "number", label: "Transaction amount (₹, for your letter)", label_te: "లావాదేవీ మొత్తం (₹, లేఖ కోసం)" }
+        { id: "ptype", type: "select", label: "What happened?", options: Object.keys(PAYMENT_TYPES).map(function (k) { return { value: k, label: PAYMENT_TYPES[k].label, label_te: PAYMENT_TYPES[k].te }; }) },
+        { id: "txn", type: "date", label: "Transaction date", required: true },
+        { id: "fixed", type: "date", label: "Date the money was reversed or credited (leave blank if still pending)" },
+        { id: "amount", type: "number", label: "Transaction amount (₹, for your letter)" }
       ],
       compute: function (v) {
         var t = PAYMENT_TYPES[v.ptype] || PAYMENT_TYPES.atm;
@@ -299,11 +296,8 @@
     {
       id: "property-documents",
       sector: "Banking & payments",
-      sector_te: "బ్యాంకింగ్ & చెల్లింపులు",
       title: "Property documents not returned after loan closure",
-      title_te: "రుణం తీర్చిన తర్వాత ఆస్తి పత్రాలు తిరిగి ఇవ్వలేదు",
       blurb: "₹5,000 for every day beyond 30 days",
-      blurb_te: "30 రోజుల తర్వాత ప్రతి రోజుకు ₹5,000",
       regulator: "RBI",
       source: {
         name: "RBI circular RBI/2023-24/60, 13 Sep 2023 — Release of movable / immovable property documents (para 6); carried into RBI's Responsible Business Conduct Directions, 2025",
@@ -311,9 +305,9 @@
       },
       escalate: ESC.rbi,
       fields: [
-        { id: "repaid", type: "date", label: "Date the loan was fully repaid or settled", label_te: "రుణం పూర్తిగా తీర్చిన తేదీ", required: true },
-        { id: "released", type: "date", label: "Date documents were released (blank if still pending)", label_te: "పత్రాలు తిరిగి ఇచ్చిన తేదీ (ఇంకా రాకపోతే ఖాళీగా)" },
-        { id: "lost", type: "check", label: "The lender says the documents were lost or damaged", label_te: "పత్రాలు పోయాయని లేదా పాడయ్యాయని బ్యాంకు చెబుతోంది" }
+        { id: "repaid", type: "date", label: "Date the loan was fully repaid or settled", required: true },
+        { id: "released", type: "date", label: "Date documents were released (blank if still pending)" },
+        { id: "lost", type: "check", label: "The lender says the documents were lost or damaged" }
       ],
       compute: function (v) {
         var repaid = D(v.repaid);
@@ -356,11 +350,8 @@
     {
       id: "card-closure",
       sector: "Banking & payments",
-      sector_te: "బ్యాంకింగ్ & చెల్లింపులు",
       title: "Credit card not closed on request",
-      title_te: "అభ్యర్థించినా క్రెడిట్ కార్డు మూసివేయలేదు",
       blurb: "₹500 for every day beyond 7 working days",
-      blurb_te: "7 పని దినాల తర్వాత ప్రతి రోజుకు ₹500",
       regulator: "RBI",
       source: {
         name: "RBI Master Direction — Credit Card and Debit Card – Issuance and Conduct Directions, 2022, para 8(a) (as amended 7 Mar 2024); carried into RBI's 2025 card directions",
@@ -368,9 +359,9 @@
       },
       escalate: ESC.rbi,
       fields: [
-        { id: "req", type: "date", label: "Date you asked for closure (all dues cleared)", label_te: "మూసివేత కోరిన తేదీ (బకాయిలు అన్నీ చెల్లించారు)", required: true },
-        { id: "closed", type: "date", label: "Date the card was actually closed (blank if still open)", label_te: "కార్డు మూసివేసిన తేదీ (ఇంకా తెరిచి ఉంటే ఖాళీగా)" },
-        { id: "hol", type: "text", label: "Bank holidays in between, other than Sundays and 2nd/4th Saturdays (dates as YYYY-MM-DD, optional)", label_te: "మధ్యలో ఇతర బ్యాంకు సెలవులు (YYYY-MM-DD, ఐచ్ఛికం)" }
+        { id: "req", type: "date", label: "Date you asked for closure (all dues cleared)", required: true },
+        { id: "closed", type: "date", label: "Date the card was actually closed (blank if still open)" },
+        { id: "hol", type: "text", label: "Bank holidays in between, other than Sundays and 2nd/4th Saturdays (dates as YYYY-MM-DD, optional)" }
       ],
       compute: function (v) {
         var req = D(v.req);
@@ -410,11 +401,8 @@
     {
       id: "credit-report",
       sector: "Banking & payments",
-      sector_te: "బ్యాంకింగ్ & చెల్లింపులు",
       title: "Wrong entry in CIBIL or credit report not corrected",
-      title_te: "CIBIL / క్రెడిట్ రిపోర్ట్‌లో తప్పు సరిచేయలేదు",
       blurb: "₹100 for every day beyond 30 days",
-      blurb_te: "30 రోజుల తర్వాత ప్రతి రోజుకు ₹100",
       regulator: "RBI",
       source: {
         name: "RBI circular RBI/2023-24/72, 26 Oct 2023 — Framework for compensation to customers for delayed updation / rectification of credit information",
@@ -422,8 +410,8 @@
       },
       escalate: ESC.rbi,
       fields: [
-        { id: "filed", type: "date", label: "Date you first filed the complaint with the lender or credit bureau", label_te: "రుణదాత లేదా క్రెడిట్ బ్యూరోకు మొదట ఫిర్యాదు చేసిన తేదీ", required: true },
-        { id: "resolved", type: "date", label: "Date it was resolved (blank if still pending)", label_te: "పరిష్కరించిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" }
+        { id: "filed", type: "date", label: "Date you first filed the complaint with the lender or credit bureau", required: true },
+        { id: "resolved", type: "date", label: "Date it was resolved (blank if still pending)" }
       ],
       compute: function (v) {
         var filed = D(v.filed);
@@ -463,11 +451,8 @@
     {
       id: "deceased-claim",
       sector: "Banking & payments",
-      sector_te: "బ్యాంకింగ్ & చెల్లింపులు",
       title: "Bank slow to settle a deceased family member's account or locker",
-      title_te: "మరణించిన కుటుంబ సభ్యుని ఖాతా / లాకర్ క్లెయిమ్ బ్యాంకు ఆలస్యం",
       blurb: "Bank Rate + 4% interest, or ₹5,000 a day for lockers",
-      blurb_te: "బ్యాంక్ రేట్ + 4% వడ్డీ, లాకర్‌కు రోజుకు ₹5,000",
       regulator: "RBI",
       source: {
         name: "RBI (Settlement of Claims in respect of Deceased Customers of Banks) Directions, 2025, 26 Sep 2025 (paras 31–34); banks to implement by 31 Mar 2026",
@@ -475,14 +460,14 @@
       },
       escalate: ESC.rbi,
       fields: [
-        { id: "kind", type: "select", label: "What is the claim for?", label_te: "క్లెయిమ్ దేనికి?", options: [
-          { value: "dep", label: "Deposit accounts (savings, current, FD)", label_te: "డిపాజిట్ ఖాతాలు (సేవింగ్స్, కరెంట్, FD)" },
-          { value: "locker", label: "Safe deposit locker or articles in safe custody", label_te: "సేఫ్ డిపాజిట్ లాకర్ లేదా భద్రపరిచిన వస్తువులు" }
+        { id: "kind", type: "select", label: "What is the claim for?", options: [
+          { value: "dep", label: "Deposit accounts (savings, current, FD)" },
+          { value: "locker", label: "Safe deposit locker or articles in safe custody" }
         ] },
-        { id: "docs", type: "date", label: "Date the bank received all the required documents", label_te: "అవసరమైన అన్ని పత్రాలు బ్యాంకుకు అందిన తేదీ", required: true },
-        { id: "done", type: "date", label: "Deposits: date the money was paid · Locker: date the bank fixed the inventory date (blank if still pending)", label_te: "డబ్బు చెల్లించిన / లాకర్ తేదీ నిర్ణయించిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
-        { id: "amount", showIf: function (v) { return v.kind !== "locker"; }, type: "number", label: "Claim amount (₹)", label_te: "క్లెయిమ్ మొత్తం (₹)" },
-        { id: "rate", showIf: function (v) { return v.kind !== "locker"; }, type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", label_te: "RBI బ్యాంక్ రేట్ %", default: String(CURRENT_BANK_RATE) }
+        { id: "docs", type: "date", label: "Date the bank received all the required documents", required: true },
+        { id: "done", type: "date", label: "Deposits: date the money was paid · Locker: date the bank fixed the inventory date (blank if still pending)" },
+        { id: "amount", showIf: function (v) { return v.kind !== "locker"; }, type: "number", label: "Claim amount (₹)" },
+        { id: "rate", showIf: function (v) { return v.kind !== "locker"; }, type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", default: String(CURRENT_BANK_RATE) }
       ],
       compute: function (v) {
         var docs = D(v.docs);
@@ -630,11 +615,8 @@
     {
       id: "insurance-claim",
       sector: "Insurance",
-      sector_te: "బీమా",
       title: "Insurance claim paid late",
-      title_te: "బీమా క్లెయిమ్ ఆలస్యంగా చెల్లించారు",
       blurb: "Interest at Bank Rate + 2% from the date you told the insurer",
-      blurb_te: "సమాచారం ఇచ్చిన రోజు నుండి బ్యాంక్ రేట్ + 2% వడ్డీ",
       regulator: "IRDAI",
       source: {
         name: "IRDAI (Protection of Policyholders' Interests, Operations and Allied Matters of Insurers) Regulations, 2024; Master Circular on Protection of Policyholders' Interests, 5 Sep 2024 (IRDAI/PP&GR/CIR/MISC/117/9/2024); Master Circular on Health Insurance Business, 29 May 2024",
@@ -642,20 +624,20 @@
       },
       escalate: ESC.irdai,
       fields: [
-        { id: "kind", type: "select", label: "Type of claim", label_te: "క్లెయిమ్ రకం", options: [
-          { value: "health", label: "Health insurance — reimbursement claim", label_te: "ఆరోగ్య బీమా — రీయింబర్స్‌మెంట్ క్లెయిమ్" },
-          { value: "life", label: "Life insurance — death claim, no investigation", label_te: "జీవిత బీమా — మరణ క్లెయిమ్, విచారణ లేకుండా" },
-          { value: "life_inv", label: "Life insurance — death claim with investigation", label_te: "జీవిత బీమా — మరణ క్లెయిమ్, విచారణతో" },
-          { value: "general", label: "General insurance (motor, home, etc.) — after survey report", label_te: "సాధారణ బీమా (వాహనం, ఇల్లు మొ.) — సర్వే నివేదిక తర్వాత" },
+        { id: "kind", type: "select", label: "Type of claim", options: [
+          { value: "health", label: "Health insurance — reimbursement claim" },
+          { value: "life", label: "Life insurance — death claim, no investigation" },
+          { value: "life_inv", label: "Life insurance — death claim with investigation" },
+          { value: "general", label: "General insurance (motor, home, etc.) — after survey report" },
           { value: "maturity", label: "Life insurance — maturity, survival benefit or annuity not paid on the due date" },
           { value: "cashless", label: "Health — hospital discharge held up waiting for cashless approval" }
         ] },
-        { id: "amount", showIf: function (v) { return v.kind !== "cashless"; }, type: "number", label: "Claim amount paid (₹)", label_te: "చెల్లించిన క్లెయిమ్ మొత్తం (₹)", required: true },
-        { id: "intimation", showIf: function (v) { return v.kind !== "cashless" && v.kind !== "maturity"; }, type: "date", label: "Date you first told the insurer about the claim (intimation)", label_te: "బీమా సంస్థకు మొదట తెలిపిన తేదీ", required: true },
-        { id: "clock", showIf: function (v) { return v.kind === "health" || v.kind === "general" || v.kind === "maturity"; }, type: "date", label: "Health: date of the last document submitted · General: date of the survey report · Maturity: the due date", label_te: "ఆరోగ్యం: చివరి పత్రం ఇచ్చిన తేదీ · సాధారణ: సర్వే నివేదిక తేదీ" },
-        { id: "paid", showIf: function (v) { return v.kind !== "cashless"; }, type: "date", label: "Date the claim money reached you (blank if still unpaid)", label_te: "క్లెయిమ్ డబ్బు అందిన తేదీ (ఇంకా రాకపోతే ఖాళీగా)" },
-        { id: "short", showIf: function (v) { return v.kind === "health"; }, type: "check", label: "Health: use the 15-day clock from claim submission (5 Sep 2024 circular) instead of 30 days from the last document", label_te: "ఆరోగ్యం: 30 రోజులకు బదులు 15 రోజుల గడువు వాడండి" },
-        { id: "rate", type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", label_te: "RBI బ్యాంక్ రేట్ %", default: String(CURRENT_BANK_RATE) }
+        { id: "amount", showIf: function (v) { return v.kind !== "cashless"; }, type: "number", label: "Claim amount paid (₹)", required: true },
+        { id: "intimation", showIf: function (v) { return v.kind !== "cashless" && v.kind !== "maturity"; }, type: "date", label: "Date you first told the insurer about the claim (intimation)", required: true },
+        { id: "clock", showIf: function (v) { return v.kind === "health" || v.kind === "general" || v.kind === "maturity"; }, type: "date", label: "Health: date of the last document submitted · General: date of the survey report · Maturity: the due date" },
+        { id: "paid", showIf: function (v) { return v.kind !== "cashless"; }, type: "date", label: "Date the claim money reached you (blank if still unpaid)" },
+        { id: "short", showIf: function (v) { return v.kind === "health"; }, type: "check", label: "Health: use the 15-day clock from claim submission (5 Sep 2024 circular) instead of 30 days from the last document" },
+        { id: "rate", type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", default: String(CURRENT_BANK_RATE) }
       ],
       compute: function (v) {
         if (v.kind === "cashless") {
@@ -727,11 +709,8 @@
     {
       id: "mf-redemption",
       sector: "Investments",
-      sector_te: "పెట్టుబడులు",
       title: "Mutual fund redemption or dividend paid late",
-      title_te: "మ్యూచువల్ ఫండ్ రిడెంప్షన్ / డివిడెండ్ ఆలస్యం",
       blurb: "15% a year interest for the days of delay",
-      blurb_te: "ఆలస్యమైన రోజులకు సంవత్సరానికి 15% వడ్డీ",
       regulator: "SEBI",
       source: {
         name: "SEBI circular SEBI/HO/IMD/IMD-I DOF2/P/CIR/2022/161, 25 Nov 2022; SEBI Master Circular for Mutual Funds, 27 Jun 2024 (paras 11.4 and 14.2)",
@@ -739,15 +718,15 @@
       },
       escalate: ESC.sebi,
       fields: [
-        { id: "kind", type: "select", label: "What was late?", label_te: "ఏది ఆలస్యమైంది?", options: [
-          { value: "red", label: "Redemption (selling units) — 3 working days", label_te: "రిడెంప్షన్ — 3 పని దినాలు" },
-          { value: "red_os", label: "Redemption from a scheme with 80%+ overseas investments — 5 working days", label_te: "80%+ విదేశీ పెట్టుబడుల పథకం — 5 పని దినాలు" },
-          { value: "div", label: "Dividend (IDCW) payout — 7 working days from record date", label_te: "డివిడెండ్ — రికార్డ్ తేదీ నుండి 7 పని దినాలు" }
+        { id: "kind", type: "select", label: "What was late?", options: [
+          { value: "red", label: "Redemption (selling units) — 3 working days" },
+          { value: "red_os", label: "Redemption from a scheme with 80%+ overseas investments — 5 working days" },
+          { value: "div", label: "Dividend (IDCW) payout — 7 working days from record date" }
         ] },
-        { id: "start", type: "date", label: "Redemption date (or dividend record date)", label_te: "రిడెంప్షన్ తేదీ (లేదా డివిడెండ్ రికార్డ్ తేదీ)", required: true },
-        { id: "amount", type: "number", label: "Amount due (₹)", label_te: "రావలసిన మొత్తం (₹)", required: true },
-        { id: "paid", type: "date", label: "Date the money reached your bank (blank if still pending)", label_te: "డబ్బు బ్యాంకుకు చేరిన తేదీ (ఇంకా రాకపోతే ఖాళీగా)" },
-        { id: "hol", type: "text", label: "Market holidays in between, other than weekends (YYYY-MM-DD, optional)", label_te: "మధ్యలో మార్కెట్ సెలవులు (ఐచ్ఛికం)" }
+        { id: "start", type: "date", label: "Redemption date (or dividend record date)", required: true },
+        { id: "amount", type: "number", label: "Amount due (₹)", required: true },
+        { id: "paid", type: "date", label: "Date the money reached your bank (blank if still pending)" },
+        { id: "hol", type: "text", label: "Market holidays in between, other than weekends (YYYY-MM-DD, optional)" }
       ],
       compute: function (v) {
         var start = D(v.start);
@@ -792,11 +771,8 @@
     {
       id: "ipo-unblock",
       sector: "Investments",
-      sector_te: "పెట్టుబడులు",
       title: "IPO money still blocked after allotment",
-      title_te: "IPO తర్వాత డబ్బు ఇంకా బ్లాక్‌లో ఉంది",
       blurb: "₹100 a day or 15% a year, whichever is higher",
-      blurb_te: "రోజుకు ₹100 లేదా సంవత్సరానికి 15% — ఏది ఎక్కువైతే అది",
       regulator: "SEBI",
       source: {
         name: "SEBI circular SEBI/HO/CFD/TPD1/CIR/P/2023/140, 9 Aug 2023 (T+3 listing; compensation from T+3), read with SEBI circular of 16 Mar 2021 (Annexures V–VI)",
@@ -804,10 +780,10 @@
       },
       escalate: ESC.sebi,
       fields: [
-        { id: "close", type: "date", label: "Issue closing date (T)", label_te: "ఇష్యూ ముగిసిన తేదీ (T)", required: true },
-        { id: "amount", type: "number", label: "Amount still blocked (₹)", label_te: "ఇంకా బ్లాక్‌లో ఉన్న మొత్తం (₹)", required: true },
-        { id: "unblocked", type: "date", label: "Date the money was unblocked (blank if still blocked)", label_te: "అన్‌బ్లాక్ అయిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
-        { id: "hol", type: "text", label: "Market holidays in between, other than weekends (YYYY-MM-DD, optional)", label_te: "మధ్యలో మార్కెట్ సెలవులు (ఐచ్ఛికం)" }
+        { id: "close", type: "date", label: "Issue closing date (T)", required: true },
+        { id: "amount", type: "number", label: "Amount still blocked (₹)", required: true },
+        { id: "unblocked", type: "date", label: "Date the money was unblocked (blank if still blocked)" },
+        { id: "hol", type: "text", label: "Market holidays in between, other than weekends (YYYY-MM-DD, optional)" }
       ],
       compute: function (v) {
         var close = D(v.close);
@@ -851,11 +827,8 @@
     {
       id: "flight",
       sector: "Air travel",
-      sector_te: "విమాన ప్రయాణం",
       title: "Flight cancelled, overbooked or downgraded",
-      title_te: "విమానం రద్దు, బోర్డింగ్ నిరాకరణ లేదా డౌన్‌గ్రేడ్",
       blurb: "Up to ₹20,000, or a share of your fare",
-      blurb_te: "₹20,000 వరకు, లేదా టికెట్‌లో కొంత భాగం",
       regulator: "DGCA",
       source: {
         name: "DGCA Civil Aviation Requirements, Section 3, Series M, Part IV — Facilities to be provided to passengers by airlines due to denied boarding, cancellation of flights and delays in flights (paras 3.2–3.4)",
@@ -863,32 +836,32 @@
       },
       escalate: ESC.dgca,
       fields: [
-        { id: "scen", type: "select", label: "What happened?", label_te: "ఏమి జరిగింది?", options: [
-          { value: "cancel", label: "Flight cancelled with less than 24 hours' notice (or none)", label_te: "24 గంటల కంటే తక్కువ ముందు (లేదా చెప్పకుండా) విమానం రద్దు" },
-          { value: "connect", label: "Missed a connecting flight on the same ticket because of a cancellation", label_te: "రద్దు వల్ల అదే టికెట్‌పై కనెక్టింగ్ విమానం తప్పింది" },
-          { value: "denied", label: "Denied boarding against my will (overbooking)", label_te: "నా ఇష్టానికి వ్యతిరేకంగా బోర్డింగ్ నిరాకరించారు" },
-          { value: "down", label: "Downgraded to a lower class", label_te: "తక్కువ తరగతికి మార్చారు (డౌన్‌గ్రేడ్)" },
-          { value: "delay", label: "Flight delayed", label_te: "విమానం ఆలస్యం" }
+        { id: "scen", type: "select", label: "What happened?", options: [
+          { value: "cancel", label: "Flight cancelled with less than 24 hours' notice (or none)" },
+          { value: "connect", label: "Missed a connecting flight on the same ticket because of a cancellation" },
+          { value: "denied", label: "Denied boarding against my will (overbooking)" },
+          { value: "down", label: "Downgraded to a lower class" },
+          { value: "delay", label: "Flight delayed" }
         ] },
-        { id: "fare", showIf: function (v) { return v.scen !== "delay"; }, type: "number", label: "One-way basic fare + airline fuel charge (₹) — for downgrade, the full ticket cost including taxes", label_te: "ఒక వైపు బేసిక్ ఛార్జీ + ఇంధన ఛార్జీ (₹)", required: true },
-        { id: "block", showIf: function (v) { return v.scen === "cancel" || v.scen === "connect"; }, type: "select", label: "Scheduled flying (block) time — cancellations", label_te: "షెడ్యూల్ ప్రయాణ సమయం — రద్దు కోసం", options: [
-          { value: "1", label: "Up to 1 hour", label_te: "1 గంట వరకు" },
-          { value: "2", label: "More than 1 hour, up to 2 hours", label_te: "1–2 గంటలు" },
-          { value: "3", label: "More than 2 hours", label_te: "2 గంటలకు పైగా" }
+        { id: "fare", showIf: function (v) { return v.scen !== "delay"; }, type: "number", label: "One-way basic fare + airline fuel charge (₹) — for downgrade, the full ticket cost including taxes", required: true },
+        { id: "block", showIf: function (v) { return v.scen === "cancel" || v.scen === "connect"; }, type: "select", label: "Scheduled flying (block) time — cancellations", options: [
+          { value: "1", label: "Up to 1 hour" },
+          { value: "2", label: "More than 1 hour, up to 2 hours" },
+          { value: "3", label: "More than 2 hours" }
         ] },
-        { id: "alt", showIf: function (v) { return v.scen === "denied"; }, type: "select", label: "Alternate flight offered — denied boarding", label_te: "ఇచ్చిన ప్రత్యామ్నాయ విమానం — బోర్డింగ్ నిరాకరణ కోసం", options: [
-          { value: "1h", label: "Departing within 1 hour of the original time", label_te: "అసలు సమయం నుండి 1 గంటలోపు" },
-          { value: "24h", label: "Departing within 24 hours", label_te: "24 గంటలలోపు" },
-          { value: "more", label: "Departing more than 24 hours later", label_te: "24 గంటల తర్వాత" },
-          { value: "none", label: "I did not take an alternate flight", label_te: "ప్రత్యామ్నాయ విమానం తీసుకోలేదు" }
+        { id: "alt", showIf: function (v) { return v.scen === "denied"; }, type: "select", label: "Alternate flight offered — denied boarding", options: [
+          { value: "1h", label: "Departing within 1 hour of the original time" },
+          { value: "24h", label: "Departing within 24 hours" },
+          { value: "more", label: "Departing more than 24 hours later" },
+          { value: "none", label: "I did not take an alternate flight" }
         ] },
-        { id: "sector", showIf: function (v) { return v.scen === "down"; }, type: "select", label: "Route — downgrade", label_te: "మార్గం — డౌన్‌గ్రేడ్ కోసం", options: [
-          { value: "dom", label: "Domestic", label_te: "దేశీయ" },
-          { value: "i1500", label: "International, up to 1,500 km", label_te: "అంతర్జాతీయ, 1,500 కి.మీ. వరకు" },
-          { value: "i3500", label: "International, 1,500–3,500 km", label_te: "అంతర్జాతీయ, 1,500–3,500 కి.మీ." },
-          { value: "ilong", label: "International, more than 3,500 km", label_te: "అంతర్జాతీయ, 3,500 కి.మీ. పైగా" }
+        { id: "sector", showIf: function (v) { return v.scen === "down"; }, type: "select", label: "Route — downgrade", options: [
+          { value: "dom", label: "Domestic" },
+          { value: "i1500", label: "International, up to 1,500 km" },
+          { value: "i3500", label: "International, 1,500–3,500 km" },
+          { value: "ilong", label: "International, more than 3,500 km" }
         ] },
-        { id: "fm", showIf: function (v) { return v.scen === "cancel" || v.scen === "connect"; }, type: "check", label: "The airline cites weather, ATC, strike or another event beyond its control (force majeure)", label_te: "వాతావరణం, ATC, సమ్మె వంటి అనివార్య కారణం చెబుతోంది" }
+        { id: "fm", showIf: function (v) { return v.scen === "cancel" || v.scen === "connect"; }, type: "check", label: "The airline cites weather, ATC, strike or another event beyond its control (force majeure)" }
       ],
       compute: function (v) {
         var fare = num(v.fare);
@@ -951,11 +924,8 @@
     {
       id: "rera-possession",
       sector: "Housing",
-      sector_te: "గృహ నిర్మాణం",
       title: "Flat or plot possession delayed by the builder",
-      title_te: "బిల్డర్ ఫ్లాట్ / ప్లాట్ స్వాధీనం ఆలస్యం",
       blurb: "Monthly interest on everything you paid",
-      blurb_te: "చెల్లించిన మొత్తంపై నెలవారీ వడ్డీ",
       regulator: "RERA",
       source: {
         name: "Real Estate (Regulation and Development) Act, 2016, Section 18(1) — interest for every month of delay at the rate prescribed in your State's RERA Rules (Maharashtra Rule 18: SBI's highest MCLR + 2%)",
@@ -963,12 +933,12 @@
       },
       escalate: ESC.rera,
       fields: [
-        { id: "paid", type: "number", label: "Total amount you have paid the builder (₹)", label_te: "బిల్డర్‌కు మొత్తం చెల్లించినది (₹)", required: true },
-        { id: "promised", type: "date", label: "Possession date in your agreement (add any agreed grace period)", label_te: "ఒప్పందంలోని స్వాధీన తేదీ (గ్రేస్ పీరియడ్‌తో సహా)", required: true },
-        { id: "got", type: "date", label: "Date possession was offered with an occupancy certificate (blank if still waiting)", label_te: "OC తో స్వాధీనం ఇచ్చిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
+        { id: "paid", type: "number", label: "Total amount you have paid the builder (₹)", required: true },
+        { id: "promised", type: "date", label: "Possession date in your agreement (add any agreed grace period)", required: true },
+        { id: "got", type: "date", label: "Date possession was offered with an occupancy certificate (blank if still waiting)" },
         { id: "state", type: "select", label: "State", options: Object.keys(RERA_STATES).map(function (k) { return { value: k, label: RERA_STATES[k].name + (RERA_STATES[k].add == null ? "" : " — SBI highest MCLR + " + RERA_STATES[k].add + "%") }; }) },
         { id: "mclr", showIf: function (v) { return RERA_STATES[v.state || "MH"].add != null; }, type: "number", label: "SBI's highest MCLR % (about 9% during 2026 — check SBI's interest-rates page for your date)", required: true },
-        { id: "rate", showIf: function (v) { return RERA_STATES[v.state || "MH"].add == null; }, type: "number", label: "Interest rate % a year under your State's RERA Rules", label_te: "మీ రాష్ట్ర RERA నియమాల వడ్డీ రేటు % (సంవత్సరానికి)", required: true }
+        { id: "rate", showIf: function (v) { return RERA_STATES[v.state || "MH"].add == null; }, type: "number", label: "Interest rate % a year under your State's RERA Rules", required: true }
       ],
       compute: function (v) {
         var paid = num(v.paid), prom = D(v.promised);
@@ -1015,11 +985,8 @@
     {
       id: "income-tax-refund",
       sector: "Taxes",
-      sector_te: "పన్నులు",
       title: "Income tax refund paid without full interest",
-      title_te: "ఆదాయపు పన్ను రీఫండ్‌పై పూర్తి వడ్డీ రాలేదు",
       blurb: "0.5% for every month or part of a month",
-      blurb_te: "ప్రతి నెలకు లేదా నెలలో భాగానికి 0.5%",
       regulator: "Income Tax",
       source: {
         name: "Income-tax Act, 1961, Section 244A (income up to FY 2025-26); Income-tax Act, 2025, Section 437 (tax year 2026-27 onward) — interest on refunds at 0.5% a month or part of a month",
@@ -1027,17 +994,17 @@
       },
       escalate: ESC.tax,
       fields: [
-        { id: "fy", type: "select", label: "Financial year of the income", label_te: "ఆదాయ ఆర్థిక సంవత్సరం", options: [
-          { value: "2025", label: "2025-26", label_te: "2025-26" },
-          { value: "2024", label: "2024-25", label_te: "2024-25" },
-          { value: "2023", label: "2023-24", label_te: "2023-24" },
-          { value: "2026", label: "2026-27", label_te: "2026-27" }
+        { id: "fy", type: "select", label: "Financial year of the income", options: [
+          { value: "2025", label: "2025-26" },
+          { value: "2024", label: "2024-25" },
+          { value: "2023", label: "2023-24" },
+          { value: "2026", label: "2026-27" }
         ] },
-        { id: "refund", type: "number", label: "Refund amount (₹, from TDS or advance tax)", label_te: "రీఫండ్ మొత్తం (₹)", required: true },
-        { id: "late", type: "check", label: "I filed the return after the due date", label_te: "గడువు తర్వాత రిటర్న్ దాఖలు చేశాను" },
-        { id: "filed", showIf: function (v) { return !!v.late; }, type: "date", label: "Date the return was filed", label_te: "రిటర్న్ దాఖలు చేసిన తేదీ" },
-        { id: "got", type: "date", label: "Date the refund was granted (blank if still pending)", label_te: "రీఫండ్ మంజూరైన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
-        { id: "paid_int", type: "number", label: "Interest already included in the refund (₹, optional)", label_te: "రీఫండ్‌లో ఇప్పటికే ఇచ్చిన వడ్డీ (₹, ఐచ్ఛికం)" }
+        { id: "refund", type: "number", label: "Refund amount (₹, from TDS or advance tax)", required: true },
+        { id: "late", type: "check", label: "I filed the return after the due date" },
+        { id: "filed", showIf: function (v) { return !!v.late; }, type: "date", label: "Date the return was filed" },
+        { id: "got", type: "date", label: "Date the refund was granted (blank if still pending)" },
+        { id: "paid_int", type: "number", label: "Interest already included in the refund (₹, optional)" }
       ],
       compute: function (v) {
         var amt = num(v.refund);
@@ -1081,11 +1048,8 @@
     {
       id: "gst-refund",
       sector: "Taxes",
-      sector_te: "పన్నులు",
       title: "GST refund paid after 60 days",
-      title_te: "60 రోజుల తర్వాత GST రీఫండ్",
       blurb: "6% a year (9% after an appeal order)",
-      blurb_te: "సంవత్సరానికి 6% (అప్పీల్ ఆదేశం తర్వాత 9%)",
       regulator: "GST",
       source: {
         name: "Central Goods and Services Tax Act, 2017, Section 56, with Notification 13/2017–Central Tax (rates 6% and 9%)",
@@ -1093,10 +1057,10 @@
       },
       escalate: ESC.gst,
       fields: [
-        { id: "amount", type: "number", label: "Refund amount (₹)", label_te: "రీఫండ్ మొత్తం (₹)", required: true },
-        { id: "applied", type: "date", label: "Date the complete refund application was received", label_te: "పూర్తి రీఫండ్ దరఖాస్తు అందిన తేదీ", required: true },
-        { id: "got", type: "date", label: "Date the refund was credited (blank if still pending)", label_te: "రీఫండ్ జమ అయిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
-        { id: "appeal", type: "check", label: "The refund follows an order of an appellate authority, tribunal or court (9%)", label_te: "అప్పీల్ / ట్రిబ్యునల్ / కోర్టు ఆదేశం ప్రకారం రీఫండ్ (9%)" }
+        { id: "amount", type: "number", label: "Refund amount (₹)", required: true },
+        { id: "applied", type: "date", label: "Date the complete refund application was received", required: true },
+        { id: "got", type: "date", label: "Date the refund was credited (blank if still pending)" },
+        { id: "appeal", type: "check", label: "The refund follows an order of an appellate authority, tribunal or court (9%)" }
       ],
       compute: function (v) {
         var amt = num(v.amount), app = D(v.applied);
@@ -1130,11 +1094,8 @@
     {
       id: "epf-claim",
       sector: "Employment",
-      sector_te: "ఉద్యోగం",
       title: "PF (EPF) claim not settled in 20 days",
-      title_te: "PF క్లెయిమ్ 20 రోజుల్లో పరిష్కరించలేదు",
       blurb: "12% a year penal interest on the claim",
-      blurb_te: "క్లెయిమ్‌పై సంవత్సరానికి 12% జరిమానా వడ్డీ",
       regulator: "EPFO",
       source: {
         name: "Employees' Provident Funds Scheme, 1952, para 72(7) (20 days; penal interest 12% a year); carried into the EPF Scheme, 2026 notified 29 Jun 2026",
@@ -1142,9 +1103,9 @@
       },
       escalate: ESC.epfo,
       fields: [
-        { id: "amount", type: "number", label: "Claim amount (₹)", label_te: "క్లెయిమ్ మొత్తం (₹)", required: true },
-        { id: "filed", type: "date", label: "Date the complete claim reached EPFO", label_te: "పూర్తి క్లెయిమ్ EPFO కి అందిన తేదీ", required: true },
-        { id: "got", type: "date", label: "Date the money reached your bank (blank if still pending)", label_te: "డబ్బు బ్యాంకుకు చేరిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" }
+        { id: "amount", type: "number", label: "Claim amount (₹)", required: true },
+        { id: "filed", type: "date", label: "Date the complete claim reached EPFO", required: true },
+        { id: "got", type: "date", label: "Date the money reached your bank (blank if still pending)" }
       ],
       compute: function (v) {
         var amt = num(v.amount), filed = D(v.filed);
@@ -1177,25 +1138,22 @@
     {
       id: "electricity",
       sector: "Electricity",
-      sector_te: "విద్యుత్",
       title: "Power cut, meter or new connection not fixed in time",
-      title_te: "విద్యుత్ అంతరాయం, మీటర్ లేదా కొత్త కనెక్షన్ ఆలస్యం",
       blurb: "Fixed compensation in Telangana, Andhra Pradesh and Maharashtra",
-      blurb_te: "తెలంగాణ, ఆంధ్రప్రదేశ్, మహారాష్ట్రలో నిర్ణీత పరిహారం",
       regulator: "State ERC",
       source: { name: POWER_BY.TG.reg, url: POWER_BY.TG.url },
       escalate: ESC.power,
       fields: [
         { id: "state", type: "select", label: "State", options: Object.keys(POWER_BY).map(function (k) { return { value: k, label: POWER_BY[k].name }; }) },
-        { id: "ev", type: "select", label: "What happened?", label_te: "ఏమి జరిగింది?", options: POWER_OPTS },
-        { id: "area", type: "select", label: "Area", label_te: "ప్రాంతం", options: [
-          { value: "u", label: "City or town", label_te: "నగరం / పట్టణం" },
-          { value: "r", label: "Rural", label_te: "గ్రామీణ" }
+        { id: "ev", type: "select", label: "What happened?", options: POWER_OPTS },
+        { id: "area", type: "select", label: "Area", options: [
+          { value: "u", label: "City or town" },
+          { value: "r", label: "Rural" }
         ] },
-        { id: "many", showIf: function (v) { var e = POWER_BY[v.state || "TG"].rows[v.ev || "fuse"]; return !!(e && e.many != null); }, type: "check", label: "The problem affected many consumers, not just me", label_te: "సమస్య నాకే కాదు, చాలా మందిని ప్రభావితం చేసింది" },
-        { id: "hours", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "h"; }, type: "number", label: "Hours taken to restore supply (from your complaint)", label_te: "సరఫరా పునరుద్ధరణకు పట్టిన గంటలు (ఫిర్యాదు నుండి)" },
-        { id: "from", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "d"; }, type: "date", label: "Date of complaint, application or payment (when the clock starts)", label_te: "ఫిర్యాదు / దరఖాస్తు / చెల్లింపు తేదీ" },
-        { id: "to", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "d"; }, type: "date", label: "Date it was done (blank if still pending)", label_te: "పని పూర్తైన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" }
+        { id: "many", showIf: function (v) { var e = POWER_BY[v.state || "TG"].rows[v.ev || "fuse"]; return !!(e && e.many != null); }, type: "check", label: "The problem affected many consumers, not just me" },
+        { id: "hours", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "h"; }, type: "number", label: "Hours taken to restore supply (from your complaint)" },
+        { id: "from", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "d"; }, type: "date", label: "Date of complaint, application or payment (when the clock starts)" },
+        { id: "to", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "d"; }, type: "date", label: "Date it was done (blank if still pending)" }
       ],
       compute: function (v) {
         var tbl = POWER_BY[v.state || "TG"], key = v.ev || "fuse";
@@ -1242,7 +1200,6 @@
     {
       id: "gratuity",
       sector: "Employment",
-      sector_te: "ఉద్యోగం",
       title: "Gratuity not paid within 30 days of leaving",
       blurb: "10% a year simple interest from the day it fell due",
       regulator: "Labour law",
@@ -1279,7 +1236,6 @@
     {
       id: "pension-delay",
       sector: "Employment",
-      sector_te: "ఉద్యోగం",
       title: "Government pension or arrears credited late by the bank",
       blurb: "8% a year, paid automatically by the bank",
       regulator: "RBI",
@@ -1314,7 +1270,6 @@
     {
       id: "dividend",
       sector: "Investments",
-      sector_te: "పెట్టుబడులు",
       title: "Company dividend not paid within 30 days",
       blurb: "18% a year simple interest",
       regulator: "Companies Act",
@@ -1347,7 +1302,6 @@
     {
       id: "baggage",
       sector: "Air travel",
-      sector_te: "విమాన ప్రయాణం",
       title: "Checked baggage lost, damaged or delayed",
       blurb: "Up to ₹20,000 domestic; up to 1,519 SDR international",
       regulator: "Carriage by Air Act",
@@ -1376,11 +1330,8 @@
     {
       id: "msme-payment",
       sector: "Small business",
-      sector_te: "చిన్న వ్యాపారం",
       title: "Buyer paid your MSME invoice late",
-      title_te: "MSME ఇన్వాయిస్ కొనుగోలుదారు ఆలస్యంగా చెల్లించారు",
       blurb: "3 × Bank Rate, compounded monthly",
-      blurb_te: "బ్యాంక్ రేట్‌కు 3 రెట్లు, నెలవారీ చక్రవడ్డీ",
       regulator: "MSMED Act",
       source: {
         name: "Micro, Small and Medium Enterprises Development Act, 2006, Sections 15–16 (micro and small enterprises registered on Udyam)",
@@ -1388,11 +1339,11 @@
       },
       escalate: ESC.msme,
       fields: [
-        { id: "amount", type: "number", label: "Invoice amount (₹)", label_te: "ఇన్వాయిస్ మొత్తం (₹)", required: true },
-        { id: "accepted", type: "date", label: "Date the buyer accepted the goods or services", label_te: "కొనుగోలుదారు వస్తువులు/సేవలు అంగీకరించిన తేదీ", required: true },
-        { id: "terms", type: "number", label: "Credit period agreed in writing, in days (blank if none)", label_te: "రాతపూర్వకంగా అంగీకరించిన గడువు రోజులు (లేకపోతే ఖాళీగా)" },
-        { id: "paid", type: "date", label: "Date payment was received (blank if still unpaid)", label_te: "చెల్లింపు అందిన తేదీ (ఇంకా రాకపోతే ఖాళీగా)" },
-        { id: "rate", type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", label_te: "RBI బ్యాంక్ రేట్ %", default: String(CURRENT_BANK_RATE) }
+        { id: "amount", type: "number", label: "Invoice amount (₹)", required: true },
+        { id: "accepted", type: "date", label: "Date the buyer accepted the goods or services", required: true },
+        { id: "terms", type: "number", label: "Credit period agreed in writing, in days (blank if none)" },
+        { id: "paid", type: "date", label: "Date payment was received (blank if still unpaid)" },
+        { id: "rate", type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", default: String(CURRENT_BANK_RATE) }
       ],
       compute: function (v) {
         var amt = num(v.amount), acc = D(v.accepted);
@@ -1441,11 +1392,8 @@
     {
       id: "telecom-outage",
       sector: "Telecom",
-      sector_te: "టెలికాం",
       title: "Mobile network down for more than 24 hours",
-      title_te: "మొబైల్ నెట్‌వర్క్ 24 గంటలకు పైగా పని చేయలేదు",
       blurb: "Bill rebate (postpaid) or extra validity (prepaid)",
-      blurb_te: "బిల్లు తగ్గింపు (పోస్ట్‌పెయిడ్) లేదా అదనపు వ్యాలిడిటీ (ప్రీపెయిడ్)",
       regulator: "TRAI",
       source: {
         name: "TRAI Standards of Quality of Service of Access and Broadband Service Regulations, 2024, as amended by the Amendment Regulations, 2026 (13 of 2026) — wider outage definition from 1 Jan 2027",
@@ -1453,13 +1401,13 @@
       },
       escalate: ESC.trai,
       fields: [
-        { id: "plan", type: "select", label: "Your connection", label_te: "మీ కనెక్షన్", options: [
-          { value: "post", label: "Postpaid", label_te: "పోస్ట్‌పెయిడ్" },
-          { value: "pre", label: "Prepaid", label_te: "ప్రీపెయిడ్" }
+        { id: "plan", type: "select", label: "Your connection", options: [
+          { value: "post", label: "Postpaid" },
+          { value: "pre", label: "Prepaid" }
         ] },
-        { id: "days", type: "number", label: "Outage days (count each calendar day with more than 12 hours of outage as one day)", label_te: "అంతరాయ రోజులు (12 గంటలకు మించిన ప్రతి రోజు = 1 రోజు)", required: true },
-        { id: "rent", showIf: function (v) { return v.plan === "post"; }, type: "number", label: "Postpaid: monthly plan rent (₹)", label_te: "పోస్ట్‌పెయిడ్: నెలవారీ అద్దె (₹)" },
-        { id: "cycle", showIf: function (v) { return v.plan === "post"; }, type: "number", label: "Postpaid: days in the billing cycle", label_te: "పోస్ట్‌పెయిడ్: బిల్లింగ్ సైకిల్ రోజులు", default: "30" }
+        { id: "days", type: "number", label: "Outage days (count each calendar day with more than 12 hours of outage as one day)", required: true },
+        { id: "rent", showIf: function (v) { return v.plan === "post"; }, type: "number", label: "Postpaid: monthly plan rent (₹)" },
+        { id: "cycle", showIf: function (v) { return v.plan === "post"; }, type: "number", label: "Postpaid: days in the billing cycle", default: "30" }
       ],
       compute: function (v) {
         var days = Math.floor(num(v.days));
