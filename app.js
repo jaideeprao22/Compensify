@@ -14,8 +14,8 @@
   var T = {
     en: {
       badge: "Free · No sign-up · Nothing leaves your device · MIT License",
-      tagline: "India's first open-source, cross-sector delay-compensation checker",
-      intro: "When a bank, insurer, fund house, airline, builder or telecom company misses a deadline set by its regulator, it owes you money. Pick what happened, enter your dates, and Compensify works out the amount under the exact rule — with a ready complaint letter.",
+      tagline: "India's first open-source, cross-sector compensation checker",
+      intro: "When a bank, insurer, fund house, airline, builder or telecom company misses a deadline or breaks a rule set by its regulator, it owes you money. Pick what happened, enter your dates, and Compensify works out the amount under the exact rule — with a ready complaint letter.",
       pick: "What went wrong?",
       back: "← All checks",
       check: "Your details",
@@ -40,11 +40,47 @@
       source_code: "Source code",
       late: "days late",
       due: "Deadline",
+      search: "Search: bank, flight, PF, insurance, electricity…",
+      none: "No check matches that search.",
+      mine: "My saved claims",
+      save: "Save this claim on this device",
+      saved: "Saved",
+      remove: "Remove",
+      plan: "If they do not pay: next step",
+      sent: "Date you sent the complaint",
+      esc_from: "You can escalate from",
+      esc_to: "Escalate to",
+      esc_now: "The waiting period is over. You can escalate today.",
+      firm: "This waiting period is set by the regulator.",
+      soft: "This is a reasonable waiting period; no fixed period is prescribed.",
+      letter2: "Your escalation letter",
+      copy2: "Copy escalation letter",
+      ics: "Add reminder to my calendar",
       lang_note: ""
+    },
+    hi: {
+      badge: "मुफ़्त · साइन-अप नहीं · आपकी जानकारी आपके फ़ोन में ही · MIT License",
+      tagline: "भारत का पहला ओपन-सोर्स, सभी क्षेत्रों का मुआवज़ा चेकर",
+      intro: "जब बैंक, बीमा कंपनी, फंड हाउस, एयरलाइन, बिल्डर या टेलीकॉम कंपनी नियामक की तय समय-सीमा चूकती है या नियम तोड़ती है, तो उसे आपको पैसा देना होता है। क्या हुआ चुनें, तारीखें भरें — Compensify सही नियम के अनुसार राशि निकालता है और शिकायत पत्र तैयार करता है।",
+      pick: "क्या गलत हुआ?", back: "← सभी चेक", check: "आपका विवरण", result: "आपको क्या मिलना चाहिए",
+      owed: "आपको मिलना है", nothing: "अभी कुछ देय नहीं", days_ext: "दिन की अतिरिक्त वैधता",
+      fill: "राशि देखने के लिए ज़रूरी विवरण भरें।", how: "हिसाब कैसे लगाया", notes: "जानने योग्य", rule: "नियम",
+      open: "आधिकारिक स्रोत खोलें", steps: "दावा कैसे करें", letter: "आपका शिकायत पत्र", copy: "पत्र कॉपी करें", copied: "कॉपी हो गया",
+      edit: "भेजने से पहले [कोष्ठक] वाले हिस्से भरें।", verified: "आधिकारिक स्रोतों से नियम जाँचने की तारीख",
+      disclaimer: "Compensify जानकारी देता है, कानूनी सलाह नहीं। नियम बदलते हैं; दावा करने से पहले दिया गया स्रोत ज़रूर पढ़ें।",
+      released: "पहली रिलीज़ 6 दिसंबर 2026", license: "MIT License के तहत ओपन सोर्स", source_code: "सोर्स कोड",
+      late: "दिन की देरी", due: "समय-सीमा",
+      search: "खोजें: बैंक, उड़ान, PF, बीमा, बिजली…", none: "इस खोज से कोई चेक नहीं मिला।", mine: "मेरे सहेजे गए दावे",
+      save: "यह दावा इस फ़ोन में सहेजें", saved: "सहेजा गया", remove: "हटाएँ",
+      plan: "अगर वे भुगतान न करें: अगला कदम", sent: "शिकायत भेजने की तारीख", esc_from: "इस तारीख से ऊपर शिकायत कर सकते हैं",
+      esc_to: "किसे शिकायत करें", esc_now: "इंतज़ार की अवधि पूरी हो गई। आज ही ऊपर शिकायत कर सकते हैं।",
+      firm: "यह अवधि नियामक ने तय की है।", soft: "यह एक उचित अवधि है; कोई तय अवधि निर्धारित नहीं है।",
+      letter2: "आपका एस्केलेशन पत्र", copy2: "एस्केलेशन पत्र कॉपी करें", ics: "मेरे कैलेंडर में रिमाइंडर जोड़ें",
+      lang_note: "हिसाब का विवरण, नियम और शिकायत पत्र अंग्रेज़ी में रहते हैं — बैंक और बीमा कंपनियाँ अंग्रेज़ी पत्र स्वीकार करती हैं।"
     },
     te: {
       badge: "ఉచితం · సైన్-అప్ అవసరం లేదు · మీ వివరాలు మీ ఫోన్‌లోనే · MIT License",
-      tagline: "భారతదేశపు మొదటి ఓపెన్-సోర్స్, అన్ని రంగాల ఆలస్య-పరిహార చెకర్",
+      tagline: "భారతదేశపు మొదటి ఓపెన్-సోర్స్, అన్ని రంగాల పరిహార చెకర్",
       intro: "బ్యాంకు, బీమా సంస్థ, ఫండ్ హౌస్, విమాన సంస్థ, బిల్డర్ లేదా టెలికాం సంస్థ నియంత్రణ సంస్థ నిర్ణయించిన గడువు దాటితే, మీకు డబ్బు చెల్లించాలి. ఏమి జరిగిందో ఎంచుకోండి, తేదీలు నమోదు చేయండి — Compensify ఖచ్చితమైన నియమం ప్రకారం మొత్తాన్ని లెక్కించి, ఫిర్యాదు లేఖను సిద్ధం చేస్తుంది.",
       pick: "ఏమి తప్పు జరిగింది?",
       back: "← అన్ని చెక్‌లు",
@@ -70,11 +106,36 @@
       source_code: "సోర్స్ కోడ్",
       late: "రోజులు ఆలస్యం",
       due: "గడువు",
+      search: "వెతకండి: బ్యాంకు, విమానం, PF, బీమా, విద్యుత్…",
+      none: "ఈ శోధనకు సరిపోయే చెక్ లేదు.",
+      mine: "నేను సేవ్ చేసిన క్లెయిమ్‌లు",
+      save: "ఈ క్లెయిమ్‌ను ఈ ఫోన్‌లో సేవ్ చేయండి",
+      saved: "సేవ్ అయింది",
+      remove: "తొలగించు",
+      plan: "వారు చెల్లించకపోతే: తదుపరి అడుగు",
+      sent: "మీరు ఫిర్యాదు పంపిన తేదీ",
+      esc_from: "ఈ తేదీ నుండి పై స్థాయికి వెళ్లవచ్చు",
+      esc_to: "ఎవరికి ఫిర్యాదు చేయాలి",
+      esc_now: "వేచి ఉండే గడువు ముగిసింది. ఈ రోజే పై స్థాయికి వెళ్లవచ్చు.",
+      firm: "ఈ గడువును నియంత్రణ సంస్థ నిర్ణయించింది.",
+      soft: "ఇది సహేతుకమైన గడువు; నిర్ణీత గడువు ఏదీ లేదు.",
+      letter2: "మీ ఎస్కలేషన్ లేఖ",
+      copy2: "ఎస్కలేషన్ లేఖను కాపీ చేయండి",
+      ics: "నా క్యాలెండర్‌లో రిమైండర్ చేర్చండి",
       lang_note: "లెక్కింపు వివరాలు, నియమాలు మరియు ఫిర్యాదు లేఖ ఆంగ్లంలో ఉంటాయి — బ్యాంకులు, బీమా సంస్థలు ఆంగ్ల లేఖలను స్వీకరిస్తాయి."
     }
   };
   function t(k) { return (T[lang] && T[lang][k]) || T.en[k] || ""; }
-  function L(obj, key) { return lang === "te" && obj[key + "_te"] ? obj[key + "_te"] : obj[key]; }
+  var I = window.CompensifyI18N || {};
+  function dict(r) { return (I[lang] && I[lang].rules[r.id]) || {}; }
+  function sectorName(r) { if (lang === "te" && r.sector_te) return r.sector_te; return (I[lang] && I[lang].sectors[r.sector]) || r.sector; }
+  function title(r) { return (lang === "te" && r.title_te) || dict(r).t || r.title; }
+  function blurb(r) { return (lang === "te" && r.blurb_te) || dict(r).b || r.blurb; }
+  function flabel(r, f) { return (lang === "te" && f.label_te) || (dict(r).f || {})[f.id] || f.label; }
+  function olabel(r, f, o) { return (lang === "te" && o.label_te) || (((dict(r).o || {})[f.id]) || {})[o.value] || o.label; }
+  var pending = null, query = "";
+  function loadClaims() { try { return JSON.parse(localStorage.getItem("compensify-claims") || "[]"); } catch (e) { return []; } }
+  function storeClaims(c) { try { localStorage.setItem("compensify-claims", JSON.stringify(c)); return true; } catch (e) { return false; } }
   function $(id) { return document.getElementById(id); }
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -98,22 +159,47 @@
     grid.innerHTML = "";
     var groups = {};
     var order = [];
-    C.RULES.forEach(function (r) {
+    var q = query.trim().toLowerCase();
+    var list = C.RULES.filter(function (r) {
+      if (!q) return true;
+      return [r.title, r.blurb, r.sector, r.regulator, title(r), blurb(r), sectorName(r)].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+    $("nomatch").hidden = list.length > 0;
+    renderClaims();
+    list.forEach(function (r) {
       if (!groups[r.sector]) { groups[r.sector] = []; order.push(r.sector); }
       groups[r.sector].push(r);
     });
     order.forEach(function (s) {
       var first = groups[s][0];
-      grid.appendChild(el("h3", { class: "sector", text: L(first, "sector") }));
+      grid.appendChild(el("h3", { class: "sector", text: sectorName(first) }));
       var row = el("div", { class: "cards" });
       groups[s].forEach(function (r) {
         row.appendChild(el("button", { class: "card", type: "button", onclick: function () { location.hash = r.id; } }, [
           el("span", { class: "reg", text: r.regulator }),
-          el("span", { class: "ctitle", text: L(r, "title") }),
-          el("span", { class: "cblurb", text: L(r, "blurb") })
+          el("span", { class: "ctitle", text: title(r) }),
+          el("span", { class: "cblurb", text: blurb(r) })
         ]));
       });
       grid.appendChild(row);
+    });
+  }
+
+  function renderClaims() {
+    var box = $("claims"), c = loadClaims();
+    box.innerHTML = "";
+    box.hidden = !c.length;
+    if (!c.length) return;
+    box.appendChild(el("h3", { class: "sector", text: t("mine") }));
+    c.forEach(function (x, i) {
+      var r = C.RULES.filter(function (y) { return y.id === x.rule; })[0];
+      if (!r) return;
+      box.appendChild(el("div", { class: "claim" }, [
+        el("button", { class: "clink", type: "button", onclick: function () { pending = x; if (location.hash === "#" + r.id) route(); else location.hash = r.id; } }, [
+          el("b", { text: x.amount ? U.inr(x.amount) : "—" }), el("span", { text: " · " + title(r) })
+        ]),
+        el("button", { class: "cdel", type: "button", "aria-label": t("remove"), text: "✕", onclick: function () { var k = loadClaims(); k.splice(i, 1); storeClaims(k); renderClaims(); } })
+      ]));
     });
   }
 
@@ -126,12 +212,16 @@
       else if (f.type === "check") values[f.id] = false;
       else values[f.id] = f.default || "";
     });
+    var sentDate = "";
+    if (pending && pending.rule === rule.id) { Object.keys(pending.values || {}).forEach(function (k) { values[k] = pending.values[k]; }); sentDate = pending.sent || ""; }
+    pending = null;
+    $("sent").value = sentDate;
     $("home").hidden = true;
     $("detail").hidden = false;
     document.body.classList.add("indetail");
-    $("d-reg").textContent = rule.regulator + " · " + L(rule, "sector");
-    $("d-title").textContent = L(rule, "title");
-    $("d-blurb").textContent = L(rule, "blurb");
+    $("d-reg").textContent = rule.regulator + " · " + sectorName(rule);
+    $("d-title").textContent = title(rule);
+    $("d-blurb").textContent = blurb(rule);
     var form = $("form");
     form.innerHTML = "";
     rule.fields.forEach(function (f) {
@@ -139,23 +229,25 @@
       var input;
       if (f.type === "select") {
         input = el("select", { id: id });
-        f.options.forEach(function (o) { input.appendChild(el("option", { value: o.value, text: L(o, "label") })); });
+        f.options.forEach(function (o) { input.appendChild(el("option", { value: o.value, text: olabel(rule, f, o) })); });
       } else if (f.type === "check") {
         input = el("input", { id: id, type: "checkbox" });
       } else {
         input = el("input", { id: id, type: f.type === "number" ? "number" : f.type === "date" ? "date" : "text", inputmode: f.type === "number" ? "decimal" : null });
         if (f.type === "number") { input.setAttribute("min", "0"); input.setAttribute("step", "any"); }
-        if (f.default) input.value = f.default;
+        if (values[f.id]) input.value = values[f.id];
         if (f.type === "text") input.setAttribute("placeholder", "2026-12-25, 2027-01-26");
       }
       if (input.getAttribute("inputmode") === "null") input.removeAttribute("inputmode");
+      if (f.type === "select") input.value = values[f.id];
+      if (f.type === "check") input.checked = !!values[f.id];
       var handler = function () {
         values[f.id] = f.type === "check" ? input.checked : input.value;
         update();
       };
       input.addEventListener("input", handler);
       input.addEventListener("change", handler);
-      var label = el("label", { for: id, class: f.type === "check" ? "lab check" : "lab" }, [L(f, "label") + (f.required ? " *" : "")]);
+      var label = el("label", { for: id, class: f.type === "check" ? "lab check" : "lab" }, [flabel(rule, f) + (f.required ? " *" : "")]);
       var wrap = el("div", { class: "field" + (f.type === "check" ? " fcheck" : ""), "data-field": f.id }, f.type === "check" ? [input, label] : [label, input]);
       form.appendChild(wrap);
     });
@@ -180,11 +272,13 @@
       if (res && res.error && anyFilled()) out.appendChild(el("p", { class: "err", text: res.error }));
       $("letterbox").hidden = true;
       renderSource(r);
+      lastRes = null;
       return;
     }
+    lastRes = res;
     var big;
     if (res.unitDays) big = el("div", { class: "big" }, [el("span", { class: "amt", text: String(res.unitDays) }), el("span", { class: "unit", text: t("days_ext") })]);
-    else if (res.amount > 0) big = el("div", { class: "big" }, [el("span", { class: "amt", text: U.inr(res.amount) }), el("span", { class: "unit", text: t("owed") + (res.pending ? " — " + (lang === "te" ? "ఇంకా పెరుగుతోంది" : "and growing") : "") })]);
+    else if (res.amount > 0) big = el("div", { class: "big" }, [el("span", { class: "amt", text: U.inr(res.amount) }), el("span", { class: "unit", text: t("owed") + (res.pending ? " — " + (lang === "te" ? "ఇంకా పెరుగుతోంది" : lang === "hi" ? "और बढ़ रहा है" : "and growing") : "") })]);
     else big = el("div", { class: "big zero" }, [el("span", { class: "amt", text: res.info ? "—" : "₹0" }), el("span", { class: "unit", text: t("nothing") })]);
     out.appendChild(big);
     if (res.lateDays > 0) out.appendChild(el("p", { class: "pill", text: res.lateDays + " " + t("late") + (res.due ? " · " + t("due") + ": " + U.fmt(res.due) : "") }));
@@ -196,11 +290,13 @@
     }
     out.appendChild(el("h4", { text: t("steps") }));
     out.appendChild(el("ol", { class: "steps" }, r.escalate.map(function (x) { return el("li", { text: x }); })));
-    renderSource(r);
+    renderSource(r, res);
     var letter = C.buildLetter(r, res);
     if (letter && (res.amount > 0 || res.unitDays)) {
       $("letterbox").hidden = false;
       $("letter").value = letter;
+      $("save").textContent = t("save");
+      plan();
     } else {
       $("letterbox").hidden = true;
     }
@@ -208,7 +304,22 @@
   function anyFilled() {
     return current.fields.some(function (f) { return f.type !== "select" && f.type !== "check" && values[f.id] && values[f.id] !== f.default; });
   }
-  function renderSource(r) {
+  var lastRes = null;
+  function plan() {
+    var r = current, sent = $("sent").value, box = $("planout");
+    box.innerHTML = "";
+    $("stage2").hidden = true;
+    if (!r || !lastRes || !sent) return;
+    var d = C.escalationDate(r, sent);
+    if (!d) return;
+    var over = d <= U.today();
+    box.appendChild(el("p", { class: "pill", text: t("esc_from") + ": " + U.fmt(d) }));
+    box.appendChild(el("p", { class: "hint", text: t("esc_to") + ": " + (r.escalate.to || "") + ". " + (r.escalate.firm ? t("firm") : t("soft")) + (over ? " " + t("esc_now") : "") }));
+    $("letter2").value = C.buildEscalation(r, lastRes, sent);
+    $("stage2").hidden = false;
+  }
+  function renderSource(r, res) {
+    if (res && res.source) r = { source: res.source };
     var s = $("source");
     s.innerHTML = "";
     s.appendChild(el("h4", { text: t("rule") }));
@@ -218,7 +329,9 @@
 
   /* ---------------- language + chrome ---------------- */
   function applyLang() {
-    document.documentElement.lang = lang === "te" ? "te" : "en";
+    document.documentElement.lang = lang;
+    $("lang-hi").classList.toggle("on", lang === "hi");
+    $("q").setAttribute("placeholder", t("search"));
     document.querySelectorAll("[data-t]").forEach(function (n) { n.textContent = t(n.getAttribute("data-t")); });
     $("lang-en").classList.toggle("on", lang === "en");
     $("lang-te").classList.toggle("on", lang === "te");
@@ -238,16 +351,34 @@
     if (r) renderDetail(r); else renderHome();
   }
 
+  function copyFrom(ta, btn, key) {
+    var done = function () { btn.textContent = t("copied"); setTimeout(function () { btn.textContent = t(key); }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand("copy"); done(); });
+    else { ta.select(); document.execCommand("copy"); done(); }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     $("lang-en").addEventListener("click", function () { setLang("en"); });
     $("lang-te").addEventListener("click", function () { setLang("te"); });
-    $("back").addEventListener("click", function () { location.hash = ""; });
-    $("copy").addEventListener("click", function () {
-      var ta = $("letter");
-      var done = function () { $("copy").textContent = t("copied"); setTimeout(function () { $("copy").textContent = t("copy"); }, 1500); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function () { ta.select(); document.execCommand("copy"); done(); });
-      else { ta.select(); document.execCommand("copy"); done(); }
+    $("lang-hi").addEventListener("click", function () { setLang("hi"); });
+    $("q").addEventListener("input", function () { query = $("q").value; if (!current) renderHome(); });
+    $("sent").addEventListener("input", plan);
+    $("sent").addEventListener("change", plan);
+    $("save").addEventListener("click", function () {
+      if (!current || !lastRes) return;
+      var c = loadClaims();
+      c.unshift({ rule: current.id, values: values, amount: lastRes.amount || 0, sent: $("sent").value, at: U.iso(U.today()) });
+      if (storeClaims(c.slice(0, 30))) $("save").textContent = t("saved") + " ✓";
     });
+    $("copy2").addEventListener("click", function () { copyFrom($("letter2"), $("copy2"), "copy2"); });
+    $("ics").addEventListener("click", function () {
+      if (!current || !$("sent").value) return;
+      var blob = new Blob([C.buildICS(current, $("sent").value)], { type: "text/calendar" });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "compensify-reminder.ics";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    $("back").addEventListener("click", function () { location.hash = ""; });
+    $("copy").addEventListener("click", function () { copyFrom($("letter"), $("copy"), "copy"); });
     window.addEventListener("hashchange", route);
     applyLang();
   });

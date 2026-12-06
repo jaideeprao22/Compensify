@@ -125,13 +125,49 @@
     power: [
       "Complain to your DISCOM (call 1912) and note the complaint number and time.",
       "Claim the compensation in writing; if refused, file with the DISCOM's Consumer Grievance Redressal Forum (CGRF).",
-      "If still unresolved, appeal to the Vidyut Ombudsman, Telangana."
+      "If still unresolved, appeal to your State's Electricity (Vidyut) Ombudsman."
     ],
     trai: [
       "Complain to the telecom operator's complaint centre and note the docket number.",
       "If unresolved, appeal to the operator's Appellate Authority; you can also contact the National Consumer Helpline (1915 or consumerhelpline.gov.in)."
     ]
   };
+
+  ESC.labour = [
+    "Send the employer a written demand quoting the 30-day rule and the interest owed.",
+    "Apply to the Controlling Authority for gratuity (the Assistant Labour Commissioner of your area), who can order payment with interest."
+  ];
+  ESC.company = [
+    "Write to the company's registrar and share transfer agent (RTA) and its company secretary, quoting Section 127.",
+    "For a listed company, file on SEBI SCORES (scores.sebi.gov.in).",
+    "Dividends unpaid for seven years move to the IEPF; claim them at iepf.gov.in."
+  ];
+  ESC.pension = [
+    "Write to the pension-paying branch and the bank's Centralised Pension Processing Centre (CPPC).",
+    "If unresolved in 30 days, file with the RBI Integrated Ombudsman (cms.rbi.org.in); central pensioners can also use CPENGRAMS (pgportal.gov.in/pension)."
+  ];
+  ESC.fraud = [
+    "Report at once to your bank (24x7 helpline or app) and note the complaint number and time.",
+    "Report on the National Cyber Crime Portal (cybercrime.gov.in) or call 1930.",
+    "If the bank does not resolve it in time, file with the RBI Integrated Ombudsman (cms.rbi.org.in)."
+  ];
+  // who the second-stage complaint goes to, and how long to wait first (firm = the wait is set by the rules)
+  function esc(k, to, wait, firm) { ESC[k].to = to; ESC[k].wait = wait; ESC[k].firm = !!firm; }
+  esc("rbi", "The RBI Ombudsman (file online at cms.rbi.org.in)", 30, true);
+  esc("fraud", "The RBI Ombudsman (file online at cms.rbi.org.in)", 30, true);
+  esc("pension", "The RBI Ombudsman (file online at cms.rbi.org.in)", 30, true);
+  esc("irdai", "IRDAI Grievance Cell (Bima Bharosa) / The Insurance Ombudsman", 14, true);
+  esc("sebi", "SEBI (file online on SCORES, scores.sebi.gov.in)", 21, true);
+  esc("company", "SEBI (file online on SCORES, scores.sebi.gov.in)", 21, true);
+  esc("dgca", "DGCA / Ministry of Civil Aviation (file on AirSewa, airsewa.gov.in)", 30, false);
+  esc("rera", "The Real Estate Regulatory Authority of your State", 15, false);
+  esc("msme", "The Micro and Small Enterprises Facilitation Council (file on MSME Samadhaan)", 15, false);
+  esc("tax", "The Income Tax Department (CPGRAMS, pgportal.gov.in)", 30, false);
+  esc("gst", "The jurisdictional GST Commissioner", 30, false);
+  esc("epfo", "The Regional Provident Fund Commissioner (CPGRAMS, pgportal.gov.in)", 30, false);
+  esc("power", "The Consumer Grievance Redressal Forum (CGRF) of your DISCOM", 15, false);
+  esc("trai", "The Appellate Authority of your telecom operator", 30, false);
+  esc("labour", "The Controlling Authority for gratuity (Assistant Labour Commissioner)", 30, false);
 
   /* ---------------- the rules ---------------- */
   // Payment-system turnaround times (RBI circular dated 20 Sep 2019, Annex)
@@ -148,20 +184,60 @@
   };
 
 
-  // TSERC Regulation 5 of 2016, Guaranteed Standards (hours or days; ₹ single consumer / each when many affected)
-  var POWER = {
-    fuse:    { label: "Fuse-off call not attended", kind: "hours", u: 4, r: 8, single: 200, many: 100, te: "ఫ్యూజ్ పోయిన ఫిర్యాదు పట్టించుకోలేదు" },
-    line:    { label: "Overhead line or cable breakdown not repaired", kind: "hours", u: 6, r: 24, single: 200, many: 100, te: "ఓవర్‌హెడ్ లైన్ / కేబుల్ బ్రేక్‌డౌన్" },
-    ug:      { label: "Underground cable breakdown not repaired", kind: "hours", u: 12, r: 48, single: 200, many: 100, te: "భూగర్భ కేబుల్ బ్రేక్‌డౌన్" },
-    dt:      { label: "Distribution transformer failure not replaced", kind: "hours", u: 24, r: 48, single: 400, many: 200, te: "ట్రాన్స్‌ఫార్మర్ వైఫల్యం" },
-    sched:   { label: "Scheduled outage longer than 12 hours", kind: "hours", u: 12, r: 12, single: 400, many: 200, te: "షెడ్యూల్ కోత 12 గంటలకు మించింది" },
-    volt:    { label: "Voltage problem not fixed (no network expansion needed)", kind: "days", u: 10, r: 10, single: 200, many: 100, te: "వోల్టేజ్ సమస్య పరిష్కరించలేదు" },
-    meter:   { label: "Faulty meter (slow, fast or stuck) not inspected", kind: "days", u: 7, r: 15, single: 200, many: null, te: "లోపభూయిష్ట మీటర్ తనిఖీ చేయలేదు" },
-    conn:    { label: "New connection not released after payment (from existing network)", kind: "days", u: 30, r: 30, single: 200, many: null, te: "చెల్లింపు తర్వాత కొత్త కనెక్షన్ ఇవ్వలేదు" },
-    title:   { label: "Change of name (title transfer) not done", kind: "days", u: 7, r: 7, single: 200, many: null, te: "పేరు మార్పు చేయలేదు" },
-    shift:   { label: "Meter or service line not shifted", kind: "days", u: 7, r: 7, single: 200, many: null, te: "మీటర్ / సర్వీస్ లైన్ మార్చలేదు" }
+  // RERA interest: margin over SBI's highest MCLR set by each State's rules (null = enter the rate yourself)
+  var RERA_STATES = {
+    MH: { name: "Maharashtra", add: 2 }, KA: { name: "Karnataka", add: 2 }, TG: { name: "Telangana", add: 2 },
+    HR: { name: "Haryana", add: 2 }, RJ: { name: "Rajasthan", add: 2 }, GJ: { name: "Gujarat", add: 2 },
+    TN: { name: "Tamil Nadu", add: 2 }, WB: { name: "West Bengal", add: 2 }, AS: { name: "Assam", add: 2 },
+    UP: { name: "Uttar Pradesh", add: 1 }, XX: { name: "Other State or UT — I will enter the rate", add: null }
   };
-  var POWER_OPTS = Object.keys(POWER).map(function (k) { return { value: k, label: POWER[k].label, label_te: POWER[k].te }; });
+
+  // Electricity: guaranteed standards by State.
+  // kind: hours = fixed amount per case if the hour limit is missed; days = amount per day late;
+  //       perhour = amount per hour late up to a cap; perweek = amount per week (or part) late.
+  var POWER_LABELS = {
+    fuse: ["Fuse-off call not attended", "ఫ్యూజ్ పోయిన ఫిర్యాదు పట్టించుకోలేదు"],
+    line: ["Overhead line or cable breakdown not repaired", "ఓవర్‌హెడ్ లైన్ / కేబుల్ బ్రేక్‌డౌన్"],
+    ug: ["Underground cable breakdown not repaired", "భూగర్భ కేబుల్ బ్రేక్‌డౌన్"],
+    dt: ["Distribution transformer failure not replaced", "ట్రాన్స్‌ఫార్మర్ వైఫల్యం"],
+    sched: ["Scheduled outage longer than 12 hours", "షెడ్యూల్ కోత 12 గంటలకు మించింది"],
+    recon: ["Supply not reconnected after I paid the dues", "బకాయి చెల్లించినా సరఫరా పునరుద్ధరించలేదు"],
+    volt: ["Voltage problem not fixed (no network expansion needed)", "వోల్టేజ్ సమస్య పరిష్కరించలేదు"],
+    meter: ["Faulty meter (slow, fast or stuck) not inspected", "లోపభూయిష్ట మీటర్ తనిఖీ చేయలేదు"],
+    conn: ["New connection not released (from existing network)", "కొత్త కనెక్షన్ ఇవ్వలేదు"],
+    title: ["Change of name (title transfer) not done", "పేరు మార్పు చేయలేదు"],
+    shift: ["Meter or service line not shifted", "మీటర్ / సర్వీస్ లైన్ మార్చలేదు"]
+  };
+  var POWER_INPUT = { fuse: "h", line: "h", ug: "h", dt: "h", sched: "h", recon: "h", volt: "d", meter: "d", conn: "d", title: "d", shift: "d" };
+  var POWER_BY = {
+    TG: { name: "Telangana", reg: "TSERC (now TGERC) Regulation No. 5 of 2016 — Licensees' Standards of Performance",
+      url: "https://tgerc.telangana.gov.in/final.php",
+      note: "Supply-on-request rules were amended in 2026, so check the latest timelines for new connections.",
+      rows: {
+        fuse: { kind: "hours", u: 4, r: 8, single: 200, many: 100 }, line: { kind: "hours", u: 6, r: 24, single: 200, many: 100 },
+        ug: { kind: "hours", u: 12, r: 48, single: 200, many: 100 }, dt: { kind: "hours", u: 24, r: 48, single: 400, many: 200 },
+        sched: { kind: "hours", u: 12, r: 12, single: 400, many: 200 }, recon: { kind: "hours", u: 4, r: 12, single: 200 },
+        volt: { kind: "days", u: 10, r: 10, single: 200, many: 100 }, meter: { kind: "days", u: 7, r: 15, single: 200 },
+        conn: { kind: "days", u: 30, r: 30, single: 200 }, title: { kind: "days", u: 7, r: 7, single: 200 }, shift: { kind: "days", u: 7, r: 7, single: 200 }
+      } },
+    AP: { name: "Andhra Pradesh", reg: "APERC Licensees' Standards of Performance (guaranteed standards published in the APCPDCL citizen charter)",
+      url: "https://apcpdcl.in/citizen-charter.php",
+      rows: {
+        fuse: { kind: "hours", u: 4, r: 12, single: 100, many: 50 }, line: { kind: "hours", u: 6, r: 24, single: 100, many: 50 },
+        ug: { kind: "hours", u: 12, r: 48, single: 100, many: 50 }, dt: { kind: "hours", u: 24, r: 48, single: 200, many: 100 },
+        sched: { kind: "hours", u: 12, r: 12, single: 200, many: 100 },
+        volt: { kind: "days", u: 10, r: 10, single: 100, many: 50 }, meter: { kind: "days", u: 7, r: 15, single: 100 },
+        title: { kind: "days", u: 7, r: 7, single: 100 }
+      } },
+    MH: { name: "Maharashtra", reg: "MERC (Electricity Supply Code and Standards of Performance) Regulations, 2021",
+      url: "https://merc.gov.in/?p=4174",
+      note: "In metro areas a new connection from the existing network is due in 3 days. New-connection compensation is capped at twice the service connection charge.",
+      rows: {
+        fuse: { kind: "perhour", u: 3, r: 18, single: 50, cap: 500 }, recon: { kind: "perhour", u: 4, r: 12, single: 50, cap: 250 },
+        conn: { kind: "perweek", u: 7, r: 15, single: 50 }
+      } }
+  };
+  var POWER_OPTS = Object.keys(POWER_LABELS).map(function (k) { return { value: k, label: POWER_LABELS[k][0], label_te: POWER_LABELS[k][1] }; });
 
   var RULES = [
     /* 1 ---------------------------------------------------------------- */
@@ -448,6 +524,108 @@
         return res;
       }
     },
+    /* 4c --------------------------------------------------------------- */
+    {
+      id: "unauthorised-txn",
+      sector: "Banking & payments",
+      title: "Money taken by fraud or an unauthorised transaction",
+      blurb: "Bank must return it in full if you report in time",
+      regulator: "RBI",
+      source: {
+        name: "RBI circular DBR.No.Leg.BC.78/09.07.005/2017-18, 6 Jul 2017 (transactions up to 31 Dec 2026); RBI Responsible Business Conduct Third Amendment Directions, 24 Jun 2026 (transactions from 1 Jan 2027)",
+        url: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"
+      },
+      escalate: ESC.fraud,
+      fields: [
+        { id: "when", type: "date", label: "Date of the transaction", required: true },
+        { id: "cause", type: "select", label: "How did it happen?", options: [
+          { value: "third", label: "Neither I nor the bank was at fault (data breach, skimming, hacked merchant)" },
+          { value: "bank", label: "The bank's fault (system failure, bank staff, bank negligence)" },
+          { value: "self", label: "I was tricked: I shared an OTP or PIN, or approved the payment under pressure" }
+        ] },
+        { id: "amount", type: "number", label: "Amount lost (₹)", required: true },
+        { id: "days", showIf: function (v) { return v.cause !== "bank"; }, type: "number", label: "Days taken to report it to the bank after the alert (working days for 2026 transactions, calendar days from 2027)", required: true },
+        { id: "acct", showIf: function (v) { var d = D(v.when); return v.cause === "third" && !(d && d >= D("2027-01-01")); }, type: "select", label: "Type of account", options: [
+          { value: "sav", label: "Savings account, wallet, or credit card with limit up to ₹5 lakh" },
+          { value: "bsbd", label: "Basic savings (BSBD / zero-balance) account" },
+          { value: "other", label: "Other current or overdraft account, or credit card with limit above ₹5 lakh" }
+        ] },
+        { id: "recovered", showIf: function (v) { return v.cause === "self"; }, type: "number", label: "Amount already recovered, if any (₹)" }
+      ],
+      compute: function (v) {
+        var when = D(v.when), amt = num(v.amount);
+        if (!when) return { error: "Enter the date of the transaction." };
+        if (!(amt > 0)) return { error: "Enter the amount lost." };
+        var isNew = when >= D("2027-01-01");
+        var days = num(v.days);
+        if (v.cause !== "bank" && !(days >= 0)) return { error: "Enter the days taken to report." };
+        var owed = 0, lines = [], notes = [], info = false;
+        var src = isNew ? { name: "RBI (Commercial Banks – Responsible Business Conduct) Third Amendment Directions, 2026, 24 Jun 2026 (paras 76K–76T) — for transactions from 1 Jan 2027", url: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543" }
+                        : { name: "RBI circular DBR.No.Leg.BC.78/09.07.005/2017-18, 6 Jul 2017 — Limiting Liability of Customers in Unauthorised Electronic Banking Transactions", url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11040" };
+        if (v.cause === "bank") {
+          owed = amt; lines = ["Bank's fault: your liability is zero, whether or not you reported it.", "Bank must return: " + inr(amt)];
+        } else if (v.cause === "third") {
+          if (isNew) {
+            if (days <= 5) { owed = amt; lines = ["Reported within 5 calendar days: your liability is zero.", "Bank must return: " + inr(amt)]; }
+            else { info = true; lines = ["Reported after 5 calendar days: your liability is decided by the bank's own board-approved policy."]; }
+          } else {
+            var cap = v.acct === "bsbd" ? 5000 : v.acct === "other" ? 25000 : 10000;
+            if (days <= 3) { owed = amt; lines = ["Reported within 3 working days: your liability is zero.", "Bank must return: " + inr(amt)]; }
+            else if (days <= 7) { var mine = Math.min(amt, cap); owed = amt - mine; lines = ["Reported in 4–7 working days: your liability is the transaction value or " + inr(cap) + ", whichever is lower = " + inr(mine), "Bank must return: " + inr(amt) + " − " + inr(mine) + " = " + inr(owed)]; }
+            else { info = true; lines = ["Reported after 7 working days: your liability is decided by the bank's own board-approved policy."]; }
+          }
+        } else {
+          if (isNew) {
+            var rec = num(v.recovered); if (!(rec > 0)) rec = 0;
+            var net = Math.max(0, amt - rec);
+            if (amt <= 50000 && days <= 5) { owed = round2(Math.min(0.85 * net, 25000)); lines = ["Loss up to ₹50,000, reported within 5 calendar days: compensation is 85% of the net loss or ₹25,000, whichever is less.", "85% of " + inr(net) + " = " + inr(0.85 * net) + " → compensation " + inr(owed)]; notes.push("This compensation is available once in a lifetime, to individuals, and you must also report on cybercrime.gov.in or 1930 within the 5 days. It is paid within 5 days of a complete application."); }
+            else { info = true; lines = ["You bear the loss up to the time you reported it; any loss after you reported is the bank's.", amt > 50000 ? "The small-value compensation applies only to losses up to ₹50,000." : "The small-value compensation needs a report within 5 calendar days."]; }
+          } else {
+            info = true; lines = ["Where the loss is due to your own negligence, you bear it up to the time you reported it; any loss after reporting is the bank's.", "From 1 January 2027 a new RBI rule gives part-compensation for small losses of this kind."];
+          }
+        }
+        notes.push("The burden of proving that you were at fault lies on the bank.");
+        notes.push(isNew ? "The bank must resolve the complaint within 45 days (60 for cross-border); a credit card dispute gets a provisional reversal within 5 days." : "The bank must credit the amount provisionally within 10 working days of your report and settle the complaint within 90 days.");
+        var res = { amount: owed, info: info && !owed, lines: lines, notes: notes, source: src };
+        res.letter = {
+          subject: "Reversal of unauthorised / fraudulent transaction dated " + fmt(when),
+          facts: ["On " + fmt(when) + " an amount of " + inr(amt) + " was debited from my account in a transaction I did not authorise.", "I reported it to the bank" + (v.cause === "bank" ? "." : " within " + days + " day(s) of the alert."), "Under the RBI rules on customer liability, the burden of proving customer liability lies on the bank."],
+          ask: "Please credit " + inr(owed) + " to my account, value-dated to the date of the transaction."
+        };
+        return res;
+      }
+    },
+
+    /* 4d --------------------------------------------------------------- */
+    {
+      id: "locker-loss",
+      sector: "Banking & payments",
+      title: "Bank locker contents lost to theft, fire or staff fraud",
+      blurb: "Bank owes up to 100 times the annual locker rent",
+      regulator: "RBI",
+      source: {
+        name: "RBI circular DOR.LEG.REC/40/09.07.005/2021-22, 18 Aug 2021 — Safe Deposit Locker / Safe Custody Article Facility, Revised Instructions (para 7.2)",
+        url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12146&Mode=0"
+      },
+      escalate: ESC.rbi,
+      fields: [
+        { id: "rent", type: "number", label: "Annual locker rent now charged (₹)", required: true },
+        { id: "loss", type: "number", label: "Value of what was lost (₹, optional)" }
+      ],
+      compute: function (v) {
+        var rent = num(v.rent);
+        if (!(rent > 0)) return { error: "Enter the annual locker rent." };
+        var cap = rent * 100, loss = num(v.loss);
+        var owed = loss > 0 ? Math.min(loss, cap) : cap;
+        return {
+          amount: owed,
+          lines: ["Bank's liability: 100 × " + inr(rent) + " = " + inr(cap), loss > 0 ? "Your loss: " + inr(loss) + " → payable " + inr(owed) : "Payable up to " + inr(cap)],
+          notes: ["Applies when contents are lost through fire, theft, burglary, robbery, dacoity, building collapse, or fraud by the bank's employees.", "The bank is not liable for natural calamities such as earthquake or flood, or for your own negligence.", "Losses above the cap can still be claimed in a consumer commission by proving the bank's negligence."],
+          letter: { subject: "Compensation for loss of locker contents — RBI locker instructions of 18 Aug 2021, para 7.2", facts: ["The contents of my safe deposit locker were lost in an incident for which the bank is responsible under para 7.2.", "The prevailing annual rent of the locker is " + inr(rent) + "."], ask: "Please pay " + inr(owed) + ", being the bank's liability of up to one hundred times the annual rent." }
+        };
+      }
+    },
+
     /* 5 ---------------------------------------------------------------- */
     {
       id: "insurance-claim",
@@ -468,23 +646,32 @@
           { value: "health", label: "Health insurance — reimbursement claim", label_te: "ఆరోగ్య బీమా — రీయింబర్స్‌మెంట్ క్లెయిమ్" },
           { value: "life", label: "Life insurance — death claim, no investigation", label_te: "జీవిత బీమా — మరణ క్లెయిమ్, విచారణ లేకుండా" },
           { value: "life_inv", label: "Life insurance — death claim with investigation", label_te: "జీవిత బీమా — మరణ క్లెయిమ్, విచారణతో" },
-          { value: "general", label: "General insurance (motor, home, etc.) — after survey report", label_te: "సాధారణ బీమా (వాహనం, ఇల్లు మొ.) — సర్వే నివేదిక తర్వాత" }
+          { value: "general", label: "General insurance (motor, home, etc.) — after survey report", label_te: "సాధారణ బీమా (వాహనం, ఇల్లు మొ.) — సర్వే నివేదిక తర్వాత" },
+          { value: "maturity", label: "Life insurance — maturity, survival benefit or annuity not paid on the due date" },
+          { value: "cashless", label: "Health — hospital discharge held up waiting for cashless approval" }
         ] },
-        { id: "amount", type: "number", label: "Claim amount paid (₹)", label_te: "చెల్లించిన క్లెయిమ్ మొత్తం (₹)", required: true },
-        { id: "intimation", type: "date", label: "Date you first told the insurer about the claim (intimation)", label_te: "బీమా సంస్థకు మొదట తెలిపిన తేదీ", required: true },
-        { id: "clock", showIf: function (v) { return v.kind === "health" || v.kind === "general"; }, type: "date", label: "Health: date of the last document submitted · General: date of the survey report (leave blank for life claims)", label_te: "ఆరోగ్యం: చివరి పత్రం ఇచ్చిన తేదీ · సాధారణ: సర్వే నివేదిక తేదీ" },
-        { id: "paid", type: "date", label: "Date the claim money reached you (blank if still unpaid)", label_te: "క్లెయిమ్ డబ్బు అందిన తేదీ (ఇంకా రాకపోతే ఖాళీగా)" },
+        { id: "amount", showIf: function (v) { return v.kind !== "cashless"; }, type: "number", label: "Claim amount paid (₹)", label_te: "చెల్లించిన క్లెయిమ్ మొత్తం (₹)", required: true },
+        { id: "intimation", showIf: function (v) { return v.kind !== "cashless" && v.kind !== "maturity"; }, type: "date", label: "Date you first told the insurer about the claim (intimation)", label_te: "బీమా సంస్థకు మొదట తెలిపిన తేదీ", required: true },
+        { id: "clock", showIf: function (v) { return v.kind === "health" || v.kind === "general" || v.kind === "maturity"; }, type: "date", label: "Health: date of the last document submitted · General: date of the survey report · Maturity: the due date", label_te: "ఆరోగ్యం: చివరి పత్రం ఇచ్చిన తేదీ · సాధారణ: సర్వే నివేదిక తేదీ" },
+        { id: "paid", showIf: function (v) { return v.kind !== "cashless"; }, type: "date", label: "Date the claim money reached you (blank if still unpaid)", label_te: "క్లెయిమ్ డబ్బు అందిన తేదీ (ఇంకా రాకపోతే ఖాళీగా)" },
         { id: "short", showIf: function (v) { return v.kind === "health"; }, type: "check", label: "Health: use the 15-day clock from claim submission (5 Sep 2024 circular) instead of 30 days from the last document", label_te: "ఆరోగ్యం: 30 రోజులకు బదులు 15 రోజుల గడువు వాడండి" },
         { id: "rate", type: "number", label: "RBI Bank Rate % (6.25 since 4 Dec 2026 — change if your period differs)", label_te: "RBI బ్యాంక్ రేట్ %", default: String(CURRENT_BANK_RATE) }
       ],
       compute: function (v) {
+        if (v.kind === "cashless") {
+          return { amount: 0, info: true,
+            lines: ["The insurer must give final cashless authorisation within 3 hours of the hospital's discharge request (and pre-authorisation within 1 hour)."],
+            notes: ["If it takes longer than 3 hours, any extra amount the hospital charges because of the wait is borne by the insurer, from its shareholders' fund.", "Ask the hospital for the time it sent the discharge request and the time approval arrived; claim the extra charges from the insurer in writing."] };
+        }
         var amt = num(v.amount);
-        var intim = D(v.intimation);
+        var intim = v.kind === "maturity" ? D(v.clock) : D(v.intimation);
         if (!(amt > 0)) return { error: "Enter the claim amount." };
-        if (!intim) return { error: "Enter the intimation date." };
+        if (!intim) return { error: v.kind === "maturity" ? "Enter the due date of the benefit." : "Enter the intimation date." };
         var rate = num(v.rate); if (!isFinite(rate)) rate = CURRENT_BANK_RATE;
         var start, allowed, rule;
-        if (v.kind === "life") { start = intim; allowed = 15; rule = "15 days from intimation"; }
+        var mat = v.kind === "maturity";
+        if (mat) { start = intim; allowed = 0; rule = "on the due date"; }
+        else if (v.kind === "life") { start = intim; allowed = 15; rule = "15 days from intimation"; }
         else if (v.kind === "life_inv") { start = intim; allowed = 45; rule = "45 days from intimation, investigation included"; }
         else if (v.kind === "general") {
           start = D(v.clock); allowed = 7; rule = "7 days from the survey report";
@@ -513,7 +700,7 @@
             "Deadline (" + rule + "): " + fmt(due),
             (pending ? "Still unpaid as of " : "Paid on ") + fmt(end),
             "Interest rate: Bank Rate " + rate + "% + 2% = " + (rate + 2) + "% a year",
-            "Interest from intimation " + fmt(intim) + " to " + fmt(end) + ": " + interestDays + " days",
+            "Interest from " + (mat ? "the due date " : "intimation ") + fmt(intim) + " to " + fmt(end) + ": " + interestDays + " days",
             inr(amt) + " × " + (rate + 2) + "% × " + interestDays + "/365 = " + inr(interest)
           ],
           notes: [
@@ -526,11 +713,11 @@
         res.letter = {
           subject: "Interest on delayed claim settlement — IRDAI PPHI Regulations 2024",
           facts: [
-            "I intimated my claim on " + fmt(intim) + ". The claim amount is " + inr(amt) + ".",
+            (mat ? "My policy benefit fell due on " : "I intimated my claim on ") + fmt(intim) + ". The amount is " + inr(amt) + ".",
             "Under the IRDAI 2024 policyholder protection framework, the claim had to be settled within " + rule + ", that is by " + fmt(due) + ".",
             pending ? "As of today the claim has not been paid." : "The claim was paid only on " + fmt(end) + "."
           ],
-          ask: "Please pay interest of " + inr(interest) + " at Bank Rate plus 2% (" + (rate + 2) + "% a year) for " + interestDays + " days from the date of intimation" + (pending ? ", along with the claim amount, continuing until payment" : "") + "."
+          ask: "Please pay interest of " + inr(interest) + " at Bank Rate plus 2% (" + (rate + 2) + "% a year) for " + interestDays + " days from " + (mat ? "the due date" : "the date of intimation") + (pending ? ", along with the claim amount, continuing until payment" : "") + "."
         };
         return res;
       }
@@ -779,13 +966,17 @@
         { id: "paid", type: "number", label: "Total amount you have paid the builder (₹)", label_te: "బిల్డర్‌కు మొత్తం చెల్లించినది (₹)", required: true },
         { id: "promised", type: "date", label: "Possession date in your agreement (add any agreed grace period)", label_te: "ఒప్పందంలోని స్వాధీన తేదీ (గ్రేస్ పీరియడ్‌తో సహా)", required: true },
         { id: "got", type: "date", label: "Date possession was offered with an occupancy certificate (blank if still waiting)", label_te: "OC తో స్వాధీనం ఇచ్చిన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" },
-        { id: "rate", type: "number", label: "Interest rate % a year under your State's RERA Rules (for SBI MCLR + 2%, add 2 to SBI's highest MCLR)", label_te: "మీ రాష్ట్ర RERA నియమాల వడ్డీ రేటు % (సంవత్సరానికి)", required: true }
+        { id: "state", type: "select", label: "State", options: Object.keys(RERA_STATES).map(function (k) { return { value: k, label: RERA_STATES[k].name + (RERA_STATES[k].add == null ? "" : " — SBI highest MCLR + " + RERA_STATES[k].add + "%") }; }) },
+        { id: "mclr", showIf: function (v) { return RERA_STATES[v.state || "MH"].add != null; }, type: "number", label: "SBI's highest MCLR % (about 9% during 2026 — check SBI's interest-rates page for your date)", required: true },
+        { id: "rate", showIf: function (v) { return RERA_STATES[v.state || "MH"].add == null; }, type: "number", label: "Interest rate % a year under your State's RERA Rules", label_te: "మీ రాష్ట్ర RERA నియమాల వడ్డీ రేటు % (సంవత్సరానికి)", required: true }
       ],
       compute: function (v) {
-        var paid = num(v.paid), rate = num(v.rate), prom = D(v.promised);
+        var paid = num(v.paid), prom = D(v.promised);
+        var st = RERA_STATES[v.state || "MH"];
+        var rate = st.add == null ? num(v.rate) : num(v.mclr) + st.add;
         if (!(paid > 0)) return { error: "Enter the amount you have paid." };
         if (!prom) return { error: "Enter the possession date in your agreement." };
-        if (!(rate > 0)) return { error: "Enter the interest rate set by your State's RERA Rules." };
+        if (!(rate > 0)) return { error: st.add == null ? "Enter the interest rate set by your State's RERA Rules." : "Enter SBI's highest MCLR." };
         var pending = !D(v.got);
         var end = pending ? today() : D(v.got);
         var late = Math.max(0, diffDays(prom, end));
@@ -794,6 +985,7 @@
         var res = {
           amount: interest, lateDays: late, due: prom, pending: pending,
           lines: [
+            "Rate" + (st.add == null ? "" : " for " + st.name + ": SBI highest MCLR " + num(v.mclr) + "% + " + st.add + "%") + " = " + rate + "% a year",
             "Promised possession: " + fmt(prom),
             (pending ? "Still waiting as of " : "Possession offered on ") + fmt(end),
             "Delay: " + late + " days (about " + months + " months)",
@@ -983,44 +1175,44 @@
 
     /* 9e --------------------------------------------------------------- */
     {
-      id: "power-telangana",
-      sector: "Electricity — Telangana",
-      sector_te: "విద్యుత్ — తెలంగాణ",
-      title: "Power cut, meter or new connection not fixed in time (Telangana)",
-      title_te: "విద్యుత్ అంతరాయం, మీటర్ లేదా కొత్త కనెక్షన్ ఆలస్యం (తెలంగాణ)",
-      blurb: "₹100–₹400 a case, or a fixed amount per day",
-      blurb_te: "ఒక్కో కేసుకు ₹100–₹400, లేదా రోజుకు నిర్ణీత మొత్తం",
-      regulator: "TGERC",
-      source: {
-        name: "TSERC (now TGERC) Regulation No. 5 of 2016, 16 Jul 2016 — Licensees' Standards of Performance, Guaranteed Standards and compensation (listed on the TGERC regulations page; check later amendments)",
-        url: "https://tgerc.telangana.gov.in/final.php"
-      },
+      id: "electricity",
+      sector: "Electricity",
+      sector_te: "విద్యుత్",
+      title: "Power cut, meter or new connection not fixed in time",
+      title_te: "విద్యుత్ అంతరాయం, మీటర్ లేదా కొత్త కనెక్షన్ ఆలస్యం",
+      blurb: "Fixed compensation in Telangana, Andhra Pradesh and Maharashtra",
+      blurb_te: "తెలంగాణ, ఆంధ్రప్రదేశ్, మహారాష్ట్రలో నిర్ణీత పరిహారం",
+      regulator: "State ERC",
+      source: { name: POWER_BY.TG.reg, url: POWER_BY.TG.url },
       escalate: ESC.power,
       fields: [
+        { id: "state", type: "select", label: "State", options: Object.keys(POWER_BY).map(function (k) { return { value: k, label: POWER_BY[k].name }; }) },
         { id: "ev", type: "select", label: "What happened?", label_te: "ఏమి జరిగింది?", options: POWER_OPTS },
         { id: "area", type: "select", label: "Area", label_te: "ప్రాంతం", options: [
           { value: "u", label: "City or town", label_te: "నగరం / పట్టణం" },
           { value: "r", label: "Rural", label_te: "గ్రామీణ" }
         ] },
-        { id: "many", showIf: function (v) { return POWER[v.ev || "fuse"].many != null; }, type: "check", label: "The problem affected many consumers, not just me", label_te: "సమస్య నాకే కాదు, చాలా మందిని ప్రభావితం చేసింది" },
-        { id: "hours", showIf: function (v) { return POWER[v.ev || "fuse"].kind === "hours"; }, type: "number", label: "Hours taken to restore supply (from your complaint)", label_te: "సరఫరా పునరుద్ధరణకు పట్టిన గంటలు (ఫిర్యాదు నుండి)" },
-        { id: "from", showIf: function (v) { return POWER[v.ev || "fuse"].kind === "days"; }, type: "date", label: "Date of complaint, application or payment (when the clock starts)", label_te: "ఫిర్యాదు / దరఖాస్తు / చెల్లింపు తేదీ" },
-        { id: "to", showIf: function (v) { return POWER[v.ev || "fuse"].kind === "days"; }, type: "date", label: "Date it was done (blank if still pending)", label_te: "పని పూర్తైన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" }
+        { id: "many", showIf: function (v) { var e = POWER_BY[v.state || "TG"].rows[v.ev || "fuse"]; return !!(e && e.many != null); }, type: "check", label: "The problem affected many consumers, not just me", label_te: "సమస్య నాకే కాదు, చాలా మందిని ప్రభావితం చేసింది" },
+        { id: "hours", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "h"; }, type: "number", label: "Hours taken to restore supply (from your complaint)", label_te: "సరఫరా పునరుద్ధరణకు పట్టిన గంటలు (ఫిర్యాదు నుండి)" },
+        { id: "from", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "d"; }, type: "date", label: "Date of complaint, application or payment (when the clock starts)", label_te: "ఫిర్యాదు / దరఖాస్తు / చెల్లింపు తేదీ" },
+        { id: "to", showIf: function (v) { return POWER_INPUT[v.ev || "fuse"] === "d"; }, type: "date", label: "Date it was done (blank if still pending)", label_te: "పని పూర్తైన తేదీ (ఇంకా కాకపోతే ఖాళీగా)" }
       ],
       compute: function (v) {
-        var e = POWER[v.ev || "fuse"];
+        var tbl = POWER_BY[v.state || "TG"], key = v.ev || "fuse";
+        var e = tbl.rows[key], label = POWER_LABELS[key][0];
+        var src = { name: tbl.reg, url: tbl.url };
+        if (!e) return { amount: 0, info: true, source: src, lines: ["Our " + tbl.name + " table has no fixed compensation for this event yet."], notes: ["You can still complain to the DISCOM and its Consumer Grievance Redressal Forum.", "States covered so far: Telangana, Andhra Pradesh and Maharashtra. More are being added."] };
         var rural = v.area === "r";
         var limit = rural ? e.r : e.u;
         var rate = v.many && e.many != null ? e.many : e.single;
         var res;
-        if (e.kind === "hours") {
+        if (POWER_INPUT[key] === "h") {
           var h = num(v.hours);
           if (!(h > 0)) return { error: "Enter the hours taken to restore supply." };
-          var owed = h > limit ? rate : 0;
-          res = {
-            amount: owed, lines: ["Standard: within " + limit + " hours (" + (rural ? "rural" : "city or town") + ")", "Took " + h + " hours — " + (owed ? "standard missed: " + inr(rate) + " per case" + (v.many ? " for each affected consumer" : "") : "within the standard")],
-            notes: []
-          };
+          var owed = 0, how;
+          if (e.kind === "perhour") { var over = Math.max(0, Math.ceil(h - limit)); owed = Math.min(e.cap, over * rate); how = over ? over + " hour(s) late × " + inr(rate) + " = " + inr(over * rate) + " (maximum " + inr(e.cap) + ")" : "within the standard"; }
+          else { owed = h > limit ? rate : 0; how = owed ? "standard missed: " + inr(rate) + " per case" + (v.many && e.many != null ? " for each affected consumer" : "") : "within the standard"; }
+          res = { amount: owed, lines: ["Standard: within " + limit + " hours (" + (rural ? "rural" : "city or town") + ")", "Took " + h + " hours — " + how], notes: [] };
         } else {
           var from = D(v.from);
           if (!from) return { error: "Enter the date the clock starts." };
@@ -1028,22 +1220,158 @@
           var pending = !D(v.to);
           var end = pending ? today() : D(v.to);
           var late = Math.max(0, diffDays(due, end));
-          res = {
-            amount: late * rate, lateDays: late, due: due, pending: pending,
-            lines: ["Standard: within " + limit + " days", (pending ? "Still pending as of " : "Done on ") + fmt(end), "Days late: " + late + " × " + inr(rate) + " = " + inr(late * rate)],
-            notes: []
-          };
-          if (pending) res.notes.push("Still pending: " + inr(rate) + " more for every further day.");
+          var units = e.kind === "perweek" ? Math.ceil(late / 7) : late;
+          res = { amount: units * rate, lateDays: late, due: due, pending: pending,
+            lines: ["Standard: within " + limit + " days", (pending ? "Still pending as of " : "Done on ") + fmt(end), e.kind === "perweek" ? "Late by " + late + " days = " + units + " week(s) or part × " + inr(rate) + " = " + inr(units * rate) : "Days late: " + late + " × " + inr(rate) + " = " + inr(late * rate)],
+            notes: [] };
+          if (pending) res.notes.push("Still pending: the amount keeps growing.");
         }
-        res.notes.push("Claim it in writing: the DISCOM gets a hearing before compensation is fixed, and it is then adjusted in your electricity bill. Keep the complaint number and time as proof.", "This uses the TGERC standards of performance; supply-on-request rules were amended in 2026, so check the latest timelines for new connections.");
+        res.source = src;
+        res.notes.push("Claim it in writing: the DISCOM gets a hearing before compensation is fixed, and it is then adjusted in your electricity bill. Keep the complaint number and time as proof.");
+        if (tbl.note) res.notes.push(tbl.note);
         res.letter = {
-          subject: "Compensation under TGERC Standards of Performance — " + e.label,
-          facts: ["Event: " + e.label + " (" + (rural ? "rural" : "city or town") + " area).", "The guaranteed standard under TSERC/TGERC Regulation No. 5 of 2016 is " + limit + (e.kind === "hours" ? " hours." : " days.")],
+          subject: "Compensation under the Standards of Performance — " + label,
+          facts: ["Event: " + label + " (" + (rural ? "rural" : "city or town") + " area, " + tbl.name + ").", "The guaranteed standard under " + tbl.reg + " is " + limit + (POWER_INPUT[key] === "h" ? " hours." : " days.")],
           ask: "Please adjust compensation of " + inr(res.amount) + " in my next electricity bill."
         };
         return res;
       }
     },
+
+    /* 9f --------------------------------------------------------------- */
+    {
+      id: "gratuity",
+      sector: "Employment",
+      sector_te: "ఉద్యోగం",
+      title: "Gratuity not paid within 30 days of leaving",
+      blurb: "10% a year simple interest from the day it fell due",
+      regulator: "Labour law",
+      source: {
+        name: "Code on Social Security, 2020, Section 56 (in force 21 Nov 2025), continuing Section 7(3) and 7(3A) of the Payment of Gratuity Act, 1972; interest rate notified at 10% a year",
+        url: "https://future.indiankanoon.org/doc/41876628/"
+      },
+      escalate: ESC.labour,
+      fields: [
+        { id: "amount", type: "number", label: "Gratuity amount (₹)", required: true },
+        { id: "payable", type: "date", label: "Date the gratuity became payable (usually your last working day)", required: true },
+        { id: "paid", type: "date", label: "Date it was paid (blank if still unpaid)" }
+      ],
+      compute: function (v) {
+        var amt = num(v.amount), pay = D(v.payable);
+        if (!(amt > 0)) return { error: "Enter the gratuity amount." };
+        if (!pay) return { error: "Enter the date the gratuity became payable." };
+        var due = addDays(pay, 30);
+        var pending = !D(v.paid);
+        var end = pending ? today() : D(v.paid);
+        if (end <= due) return { amount: 0, due: due, pending: pending, lines: ["Deadline (30 days): " + fmt(due), (pending ? "Today is " : "Paid on ") + fmt(end) + " — within the deadline."], notes: ["No interest is due yet."] };
+        var d = diffDays(pay, end);
+        var interest = round2(amt * 0.10 * d / 365);
+        var res = { amount: interest, lateDays: diffDays(due, end), due: due, pending: pending,
+          lines: ["Deadline (30 days): " + fmt(due), (pending ? "Still unpaid as of " : "Paid on ") + fmt(end), "Once late, interest runs from the date it became payable: " + d + " days", inr(amt) + " × 10% × " + d + "/365 = " + inr(interest)],
+          notes: ["The interest is mandatory and does not depend on your applying for gratuity.", "No interest is due if the delay was your fault and the employer got written permission from the controlling authority.", "10% is the long-standing notified rate; check for any fresh notification under the Code on Social Security."] };
+        if (pending) res.notes.unshift("Still unpaid: interest keeps growing every day.");
+        res.letter = { subject: "Interest on delayed payment of gratuity", facts: ["My gratuity of " + inr(amt) + " became payable on " + fmt(pay) + ".", "The law requires payment within 30 days, that is by " + fmt(due) + ".", pending ? "As of today it has not been paid." : "It was paid only on " + fmt(end) + "."], ask: "Please pay simple interest of " + inr(interest) + " at 10% a year for " + d + " days" + (pending ? ", along with the gratuity, continuing until payment" : "") + "." };
+        return res;
+      }
+    },
+
+    /* 9g --------------------------------------------------------------- */
+    {
+      id: "pension-delay",
+      sector: "Employment",
+      sector_te: "ఉద్యోగం",
+      title: "Government pension or arrears credited late by the bank",
+      blurb: "8% a year, paid automatically by the bank",
+      regulator: "RBI",
+      source: {
+        name: "RBI Master Circular — Disbursement of Government Pension by Agency Banks, 1 Apr 2025 (RBI/2025-26/05), para 18",
+        url: "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12811&Mode=0"
+      },
+      escalate: ESC.pension,
+      fields: [
+        { id: "amount", type: "number", label: "Pension or arrears amount delayed (₹)", required: true },
+        { id: "due", type: "date", label: "Date it was due", required: true },
+        { id: "paid", type: "date", label: "Date it was credited (blank if still pending)" }
+      ],
+      compute: function (v) {
+        var amt = num(v.amount), due = D(v.due);
+        if (!(amt > 0)) return { error: "Enter the amount delayed." };
+        if (!due) return { error: "Enter the date it was due." };
+        var pending = !D(v.paid);
+        var end = pending ? today() : D(v.paid);
+        var late = Math.max(0, diffDays(due, end));
+        var interest = round2(amt * 0.08 * late / 365);
+        var res = { amount: interest, lateDays: late, due: due, pending: pending,
+          lines: [(pending ? "Still pending as of " : "Credited on ") + fmt(end), inr(amt) + " × 8% × " + late + "/365 = " + inr(interest)],
+          notes: ["Applies to government pensions paid through agency banks. The bank must credit this compensation on its own, without a claim from the pensioner."] };
+        if (pending) res.notes.unshift("Still pending: compensation keeps growing every day.");
+        res.letter = { subject: "Compensation for delayed credit of pension — RBI Master Circular, para 18", facts: ["Pension / arrears of " + inr(amt) + " fell due on " + fmt(due) + ".", pending ? "As of today it has not been credited." : "It was credited only on " + fmt(end) + "."], ask: "Please credit compensation of " + inr(interest) + " at the fixed rate of 8% a year for " + late + " days of delay." };
+        return res;
+      }
+    },
+
+    /* 9h --------------------------------------------------------------- */
+    {
+      id: "dividend",
+      sector: "Investments",
+      sector_te: "పెట్టుబడులు",
+      title: "Company dividend not paid within 30 days",
+      blurb: "18% a year simple interest",
+      regulator: "Companies Act",
+      source: { name: "Companies Act, 2013, Section 127 — dividend to be paid within 30 days of declaration; simple interest at 18% a year during the default", url: "https://www.incometaxindia.gov.in/w/section-127-81" },
+      escalate: ESC.company,
+      fields: [
+        { id: "amount", type: "number", label: "Dividend due to you (₹)", required: true },
+        { id: "declared", type: "date", label: "Date the dividend was declared", required: true },
+        { id: "paid", type: "date", label: "Date it was paid (blank if still unpaid)" }
+      ],
+      compute: function (v) {
+        var amt = num(v.amount), dec = D(v.declared);
+        if (!(amt > 0)) return { error: "Enter the dividend amount." };
+        if (!dec) return { error: "Enter the declaration date." };
+        var due = addDays(dec, 30);
+        var pending = !D(v.paid);
+        var end = pending ? today() : D(v.paid);
+        var late = Math.max(0, diffDays(due, end));
+        var interest = round2(amt * 0.18 * late / 365);
+        var res = { amount: interest, lateDays: late, due: due, pending: pending,
+          lines: ["Deadline (30 days from declaration): " + fmt(due), (pending ? "Still unpaid as of " : "Paid on ") + fmt(end), inr(amt) + " × 18% × " + late + "/365 = " + inr(interest)],
+          notes: ["No interest is due where payment was blocked by law, by your own instructions, by a dispute over who is entitled, or where the dividend was lawfully adjusted against money you owe the company.", "Check first that your bank details with the depository or registrar are correct."] };
+        if (pending) res.notes.unshift("Still unpaid: interest keeps growing every day.");
+        res.letter = { subject: "Interest on unpaid dividend — Section 127, Companies Act 2013", facts: ["A dividend of " + inr(amt) + " was declared on " + fmt(dec) + " and was payable to me by " + fmt(due) + ".", pending ? "As of today it has not been paid." : "It was paid only on " + fmt(end) + "."], ask: "Please pay simple interest of " + inr(interest) + " at 18% a year for " + late + " days" + (pending ? ", along with the dividend" : "") + "." };
+        return res;
+      }
+    },
+
+    /* 9i --------------------------------------------------------------- */
+    {
+      id: "baggage",
+      sector: "Air travel",
+      sector_te: "విమాన ప్రయాణం",
+      title: "Checked baggage lost, damaged or delayed",
+      blurb: "Up to ₹20,000 domestic; up to 1,519 SDR international",
+      regulator: "Carriage by Air Act",
+      source: { name: "Carriage by Air Act, 1972 (Montreal Convention limits, 1,519 SDR for baggage since 28 Dec 2024) and the Government's notification applying it to domestic flights (₹20,000 per passenger)", url: "https://www.indiacode.nic.in/bitstream/123456789/1658/1/AA1972-69.pdf" },
+      escalate: ESC.dgca,
+      fields: [
+        { id: "route", type: "select", label: "Flight", options: [{ value: "dom", label: "Domestic" }, { value: "intl", label: "International" }] },
+        { id: "loss", type: "number", label: "Value of your loss, with bills where possible (₹)", required: true },
+        { id: "sdr", showIf: function (v) { return v.route === "intl"; }, type: "number", label: "Rupees per SDR today (see the RBI or IMF website; roughly ₹113–120 in 2026)", required: true }
+      ],
+      compute: function (v) {
+        var loss = num(v.loss);
+        if (!(loss > 0)) return { error: "Enter the value of your loss." };
+        var cap;
+        if (v.route === "intl") { var sdr = num(v.sdr); if (!(sdr > 0)) return { error: "Enter the rupee value of one SDR." }; cap = round2(1519 * sdr); }
+        else cap = 20000;
+        var owed = Math.min(loss, cap);
+        return { amount: owed,
+          lines: ["Airline's liability limit: " + (v.route === "intl" ? "1,519 SDR × " + inr(num(v.sdr)) + " = " : "") + inr(cap) + " per passenger", "Your loss: " + inr(loss) + " → claim " + inr(owed)],
+          notes: ["This is a ceiling for proven loss, not a fixed payout. Fill in a Property Irregularity Report (PIR) at the airport before you leave the baggage hall.", "Complain in writing within 7 days for damaged baggage and within 21 days of receiving delayed baggage.", "The limit does not apply if you declared a higher value at check-in and paid the extra charge."],
+          letter: { subject: "Claim for lost / damaged / delayed checked baggage — Carriage by Air Act 1972", facts: ["My checked baggage was lost, damaged or delayed on a " + (v.route === "intl" ? "international" : "domestic") + " flight. PIR reference: [number].", "My loss is " + inr(loss) + " (bills enclosed)."], ask: "Please pay " + inr(owed) + " within 30 days." } };
+      }
+    },
+
     /* 10 --------------------------------------------------------------- */
     {
       id: "msme-payment",
@@ -1189,7 +1517,7 @@
     L.facts.forEach(function (f, i) { out.push((i + 1) + ". " + f); });
     out.push((L.facts.length + 1) + ". " + L.ask);
     out.push("");
-    out.push("The rule I rely on: " + rule.source.name + ".");
+    out.push("The rule I rely on: " + (result.source || rule.source).name + ".");
     out.push("");
     out.push("If this is not resolved within the time allowed, I will escalate the complaint to the regulator.");
     out.push("");
@@ -1199,11 +1527,45 @@
     return out.join("\n");
   }
 
+  /* ---------------- second stage: when to escalate, and the letter ---------------- */
+  function escalationDate(rule, sent) {
+    var d = D(sent);
+    return d ? addDays(d, rule.escalate.wait || 30) : null;
+  }
+  function buildEscalation(rule, result, sent) {
+    if (!result || !result.letter || !D(sent)) return "";
+    var L = result.letter, s = D(sent), n = Math.max(0, diffDays(s, today()));
+    var out = ["To,", rule.escalate.to || "The Regulator / Ombudsman", "", "Date: " + fmt(today()), "",
+      "Subject: Complaint against [name of bank / insurer / company] — " + L.subject, "",
+      "Sir / Madam,", "",
+      "1. On " + fmt(s) + " I sent a written complaint to the grievance officer of the above company (reference: [complaint number]). " + n + " days have passed and it has not been resolved to my satisfaction."];
+    L.facts.forEach(function (f, i) { out.push((i + 2) + ". " + f); });
+    out.push((L.facts.length + 2) + ". Relief sought: " + L.ask.replace(/^Please /, "that the company be directed to ").replace(/^Under /, "under "));
+    out.push("", "The rule I rely on: " + (result.source || rule.source).name + ".", "",
+      "Enclosed: copy of my complaint, proof of sending, the company's reply (if any) and supporting documents.", "",
+      "Yours faithfully,", "[Your name]", "[Address, phone and email]");
+    return out.join("\n");
+  }
+  function buildICS(rule, sent) {
+    var d = escalationDate(rule, sent);
+    if (!d) return "";
+    var ymd = iso(d).replace(/-/g, ""), next = iso(addDays(d, 1)).replace(/-/g, "");
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Compensify//EN", "BEGIN:VEVENT",
+      "UID:" + rule.id + "-" + ymd + "@compensify", "DTSTAMP:" + iso(today()).replace(/-/g, "") + "T000000Z",
+      "DTSTART;VALUE=DATE:" + ymd, "DTEND;VALUE=DATE:" + next,
+      "SUMMARY:Compensify: escalate complaint — " + rule.title.replace(/[,;]/g, " "),
+      "DESCRIPTION:If your complaint is still unresolved\\, escalate to: " + (rule.escalate.to || "").replace(/[,;]/g, " "),
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  }
+
   var API = {
     RULES: RULES,
     RULEBOOK_VERIFIED: RULEBOOK_VERIFIED,
     CURRENT_BANK_RATE: CURRENT_BANK_RATE,
     buildLetter: buildLetter,
+    buildEscalation: buildEscalation,
+    escalationDate: escalationDate,
+    buildICS: buildICS,
     _util: { monthsOrPart: monthsOrPart, D: D, iso: iso, fmt: fmt, addDays: addDays, diffDays: diffDays, addWorkingDays: addWorkingDays, parseHolidays: parseHolidays, inr: inr, today: today }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = API;

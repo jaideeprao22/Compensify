@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Compensify — India's first open-source, cross-sector delay-compensation checker</title>
-<meta name="description" content="Check what a bank, insurer, fund house, airline, builder or telecom company owes you for missing a regulatory deadline in India — with the exact rule and a ready complaint letter. Open source under the MIT License.">
+<title>Compensify — India's first open-source, cross-sector compensation checker</title>
+<meta name="description" content="Check what a bank, insurer, fund house, airline, builder or telecom company owes you for a missed deadline, a fraud loss, lost baggage or a power cut in India — with the exact rule and a ready complaint letter. Open source under the MIT License.">
 <meta name="author" content="Dr. Jaideep Rao M.">
-<meta property="og:title" content="Compensify — delay-compensation checker for India">
-<meta property="og:description" content="India's first open-source, cross-sector delay-compensation checker with an MIT License.">
+<meta property="og:title" content="Compensify — compensation checker for India">
+<meta property="og:description" content="India's first open-source, cross-sector compensation checker with an MIT License.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
@@ -16,7 +16,7 @@
     --brand: #0f766e; --brand2: #115e59; --tint: #e6f4f2; --gold: #b7791f; --err: #b42318;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", "Noto Sans", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
   a { color: var(--brand); }
   header { background: var(--ink); color: #fff; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
@@ -73,7 +73,17 @@
   .muted { color: var(--mute); margin: 0; }
   .err { color: var(--err); font-size: 14px; }
   #letterbox { margin-top: 18px; }
-  #letter { width: 100%; min-height: 300px; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid #cdd3df; border-radius: 8px; padding: 12px; resize: vertical; color: var(--ink); }
+  #q { width: 100%; padding: 12px 14px; border: 1px solid #cdd3df; border-radius: 10px; font: inherit; font-size: 16px; margin: 8px 0 4px; background: #fff; }
+  .claim { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px 4px 12px; margin-bottom: 8px; }
+  .clink { flex: 1; text-align: left; background: none; border: 0; font: inherit; color: var(--ink); cursor: pointer; padding: 8px 0; }
+  .cdel { background: none; border: 0; color: var(--mute); cursor: pointer; font-size: 16px; padding: 8px 10px; }
+  .btn.ghost { background: #fff; color: var(--brand2); border: 1px solid var(--brand); margin-top: 12px; }
+  .plan { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .plan h3 { margin: 0 0 10px; font-size: 15px; color: var(--mute); text-transform: uppercase; letter-spacing: .7px; }
+  #stage2 { margin-top: 14px; }
+  .langs button { white-space: nowrap; }
+  @media (max-width: 480px) { .langs button { padding: 6px 8px; font-size: 13px; } .brand b { font-size: 19px; } }
+  #letter, #letter2 { width: 100%; min-height: 300px; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid #cdd3df; border-radius: 8px; padding: 12px; resize: vertical; color: var(--ink); }
   .lrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .lrow h3 { margin: 0; font-size: 15px; color: var(--mute); text-transform: uppercase; letter-spacing: .7px; }
   .btn { background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font: inherit; font-size: 14px; cursor: pointer; }
@@ -95,6 +105,7 @@
       <div class="langs" role="group" aria-label="Language">
         <button id="lang-en" type="button">English</button>
         <button id="lang-te" type="button">తెలుగు</button>
+        <button id="lang-hi" type="button">हिन्दी</button>
       </div>
     </div>
     <div class="hero">
@@ -110,6 +121,9 @@
 
   <section id="home">
     <h2 data-t="pick"></h2>
+    <input id="q" type="search" autocomplete="off" aria-label="Search">
+    <p id="nomatch" class="muted" data-t="none" hidden></p>
+    <div id="claims" hidden></div>
     <div id="grid"></div>
   </section>
 
@@ -133,6 +147,18 @@
           <div class="lrow"><h3 data-t="letter"></h3><button id="copy" class="btn" type="button" data-t="copy"></button></div>
           <textarea id="letter" spellcheck="false" aria-label="Complaint letter"></textarea>
           <p class="hint" data-t="edit"></p>
+          <button id="save" class="btn ghost" type="button" data-t="save"></button>
+          <div class="plan">
+            <h3 data-t="plan"></h3>
+            <label class="lab" for="sent" data-t="sent"></label>
+            <input id="sent" type="date">
+            <div id="planout"></div>
+            <div id="stage2" hidden>
+              <div class="lrow"><h3 data-t="letter2"></h3><button id="copy2" class="btn" type="button" data-t="copy2"></button></div>
+              <textarea id="letter2" spellcheck="false" aria-label="Escalation letter"></textarea>
+              <button id="ics" class="btn ghost" type="button" data-t="ics"></button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -148,6 +174,7 @@
 </footer>
 
 <script src="rules.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Compensify
 
-**India's first open-source, cross-sector delay-compensation checker with an MIT License**
+**India's first open-source, cross-sector compensation checker with an MIT License**
 
 [![MIT License](https://img.shields.io/badge/License-MIT-gold.svg)](LICENSE)
 
@@ -13,6 +13,14 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 - English and Telugu interface.
 
 **First released: 6 December 2026** · Author: Dr. Jaideep Rao M. (ORCID [0009-0003-7421-8280](https://orcid.org/0009-0003-7421-8280))
+
+## New in version 2.0.0
+
+- **23 checks** (was 16). New: fraud or unauthorised transactions, bank locker loss, gratuity, government pension delay, company dividend, airline baggage, and insurance maturity and cashless-discharge rules.
+- **Electricity** now covers Telangana, Andhra Pradesh and Maharashtra. **RERA** interest is filled in for 10 states.
+- **Hindi** interface, next to English and Telugu.
+- **Escalation planner**: enter the date you complained and get the date you can escalate, a ready second-stage letter to the ombudsman or regulator, and a calendar reminder.
+- **Search** and **saved claims** (stored only on your own device).
 
 ## What it checks (version 1.1 — 16 checks)
 
