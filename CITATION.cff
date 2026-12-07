@@ -6,7 +6,7 @@ authors:
   - family-names: "Rao M."
     given-names: "Jaideep"
     orcid: "https://orcid.org/0009-0003-7421-8280"
-version: 3.0.2
+version: 3.0.3
 date-released: 2026-12-06
 license: MIT
 repository-code: "https://github.com/jaideeprao22/Compensify"

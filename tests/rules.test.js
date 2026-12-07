@@ -126,7 +126,7 @@ var pw = rule("electricity");
 eq("fuse urban late", pw.compute({ ev: "fuse", area: "u", hours: "6" }).amount, 200);
 eq("fuse rural ok", pw.compute({ ev: "fuse", area: "r", hours: "6" }).amount, 0);
 eq("transformer many", pw.compute({ ev: "dt", area: "u", hours: "30", many: true }).amount, 200);
-eq("new connection", pw.compute({ ev: "conn", area: "u", from: "2026-10-01", to: "2026-11-10" }).amount, 2000);
+is("TG new connection not in table", pw.compute({ ev: "conn", area: "u", from: "2026-10-01", to: "2026-11-10" }).info === true);
 eq("meter rural", pw.compute({ ev: "meter", area: "r", from: "2026-10-01", to: "2026-10-20" }).amount, 800);
 
 // --- v2: unauthorised transactions (2017 rules until 31 Dec 2026)
