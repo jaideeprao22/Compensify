@@ -1508,7 +1508,7 @@
         var i = round2(a * (r + 2) / 100 * d / 365);
         return { amount: i, lateDays: d,
           lines: ["Penal interest rate: repo " + r + "% + 2% = " + (r + 2) + "% a year", inr(a) + " × " + (r + 2) + "% × " + d + "/365 = " + inr(i)],
-          notes: ["The beneficiary should be credited within two hours of the batch settlement; if credit is not possible the money must be returned to the sender.", "RBI told banks to pay this on their own, without waiting for a claim, and not to avoid it by back-dating the credit."],
+          notes: ["The beneficiary should be credited within two hours of the batch settlement; if credit is not possible the money must be returned to the sender.", "RBI told banks to pay this on their own, without waiting for a claim, and not to avoid it by back-dating the credit.", "RBI has since withdrawn these stand-alone circulars; the penal-interest rule now sits in the NEFT Procedural Guidelines (January 2024). Its current FAQ confirms penal interest is payable but does not state the rate, so confirm the rate with your bank."],
           letter: { subject: "Penal interest for delayed credit / return of NEFT transaction", facts: ["An NEFT transfer of " + inr(a) + " was credited / returned " + d + " day(s) late. UTR: [number].", "RBI requires penal interest at the repo rate plus two per cent for the period of delay."], ask: "Please credit penal interest of " + inr(i) + "." } };
       }
     },
@@ -1564,7 +1564,7 @@
         var f = ecFactor(age), share = v.harm === "death" ? 0.5 : 0.6;
         var amt = round2(share * w * f), lines = [(share * 100) + "% of " + inr(w) + " × factor " + f.toFixed(2) + " (age " + Math.floor(age) + ") = " + inr(amt)];
         if (v.harm === "partial") { var p = num(v.pct); if (!(p > 0 && p <= 100)) return { error: "Enter the loss of earning capacity (1 to 100)." }; amt = round2(amt * p / 100); lines.push("× " + p + "% loss of earning capacity = " + inr(amt)); }
-        var notes = ["The Central Government may notify the monthly wage to be used and a higher minimum amount; under the earlier law wages were counted only up to ₹15,000 a month. Check the current notification.", "If the employer does not pay within one month, the authority can add interest and damages of up to 50% of the arrears.", "Medical expenses for the injury are reimbursed separately."];
+        var notes = ["Under the earlier law, wages were counted only up to ₹15,000 a month (S.O. 71(E), 3 January 2020). We found no fresh notification under Section 76(3) of the Code, so if wages are higher, also work it out at ₹15,000: the employer may pay on that figure.", "If the employer does not pay within one month, the authority can add interest and damages of up to 50% of the arrears.", "Medical expenses for the injury are reimbursed separately."];
         if (v.harm === "death") notes.unshift("Funeral expenses of at least ₹15,000 are payable in addition.");
         return { amount: amt, lines: lines, notes: notes,
           letter: { subject: "Claim for employees' compensation — Section 76, Code on Social Security 2020", facts: ["The accident arose out of and in the course of employment on [date] at [workplace].", "Monthly wages were " + inr(w) + " and the employee's age was " + Math.floor(age) + " years."], ask: "Please pay compensation of " + inr(amt) + (v.harm === "death" ? ", plus funeral expenses" : "") + "." } };
@@ -1593,7 +1593,7 @@
         else { var t = y + m / 12; g = w * 15 / 26 * t; lines.push("Paid in proportion to service: " + y + " years " + m + " months"); lines.push(inr(w) + " × 15/26 × " + t.toFixed(2) + " = " + inr(g)); }
         g = round2(g);
         if (g > cap) { lines.push("Limited to the notified ceiling of " + inr(cap)); g = cap; }
-        notes.push("The ceiling is notified by the Central Government; ₹20 lakh is the last figure we could confirm. Your employer may pay more under its own scheme.", "It must be paid within 30 days. If it is late, use the 'Gratuity not paid within 30 days' check for the interest.", "Employees in a seasonal establishment get 7 days' wages for each season instead.");
+        notes.push("The ceiling is ₹20 lakh, notified by the Central Government (S.O. 1420(E), 29 March 2018) and still the working figure under the Code. Your employer may pay more under its own scheme.", "It must be paid within 30 days. If it is late, use the 'Gratuity not paid within 30 days' check for the interest.", "Employees in a seasonal establishment get 7 days' wages for each season instead.");
         return { amount: g, lines: lines, notes: notes,
           letter: { subject: "Payment of gratuity — Section 53, Code on Social Security 2020", facts: ["My employment ended on [date] after " + y + " years" + (m ? " and " + m + " months" : "") + " of continuous service.", "My last drawn monthly wages were " + inr(w) + "."], ask: "Please pay gratuity of " + inr(g) + " within 30 days." } };
       }
@@ -1624,9 +1624,11 @@
           if (!L) return { amount: 0, info: true, lines: ["After 31 October the refund depends on the formally notified last date of admission.", "Tick the box above and enter that date."], notes: notes };
           var before = diffDays(w, L), pct = before >= 15 ? 100 : before >= 0 ? 90 : -before <= 15 ? 80 : -before <= 30 ? 50 : 0;
           refund = round2(fee * pct / 100);
+          var cut = pct === 100 ? Math.min(round2(fee * 0.05), 5000) : 0;
           lines.push(before >= 0 ? "Withdrawn " + before + " day(s) before the last date of admission" : "Withdrawn " + (-before) + " day(s) after the last date of admission");
           lines.push("Refund slab: " + pct + "% of " + inr(fee) + " = " + inr(refund));
-          notes.unshift("Slabs: 100% (15 days or more before the last date), 90% (less than 15 days before), 80% (up to 15 days after), 50% (16 to 30 days after), nil after that. On the 100% slab the institution may keep a small processing charge.");
+          if (cut) { refund = round2(refund - cut); lines.push("Less processing charge of up to 5% of the fees, at most ₹5,000: " + inr(cut) + " → at least " + inr(refund)); }
+          notes.unshift("Slabs: 100% (15 days or more before the last date), 90% (less than 15 days before), 80% (up to 15 days after), 50% (16 to 30 days after), nil after that. Caution money and security deposits are refunded in full.");
         }
         return { amount: refund, lines: lines, notes: notes,
           letter: { subject: "Refund of fees on withdrawal of admission — UGC Fee Refund Policy", facts: ["I paid fees of " + inr(fee) + " for admission to [course].", "I cancelled / withdrew my admission in writing on " + fmt(w) + "."], ask: "Please refund " + inr(refund) + " within 15 days and return my original certificates." } };
