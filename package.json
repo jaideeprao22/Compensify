@@ -7,5 +7,6 @@
   "private": true,
   "scripts": {
     "test": "node tests/rules.test.js"
-  }
+  },
+  "homepage": "https://compensify.jaideeprao.com"
 }
