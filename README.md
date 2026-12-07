@@ -14,6 +14,10 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 
 **First released: 6 December 2026** · Author: Dr. Jaideep Rao M. (ORCID [0009-0003-7421-8280](https://orcid.org/0009-0003-7421-8280))
 
+## New in version 3.1.0
+
+- **35 checks** (was 28). New: bank failure (deposit insurance), crop insurance paid late, sugarcane dues paid late, retrenchment, LPG cylinder accidents, Speed Post and registered post, and death or injury on a flight.
+
 ## New in version 3.0.0
 
 - **28 checks** (was 22). New: road accidents (no-fault and hit-and-run), railway accidents, accidents at work, late NEFT transfers, how much gratuity you are owed, and college fee refunds.

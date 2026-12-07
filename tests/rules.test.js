@@ -205,7 +205,28 @@ is("forum state 2000", C.consumerForum(7500000).fee === 2000 && /^State/.test(C.
 is("forum national 3000", C.consumerForum(30000000).fee === 3000 && /^National/.test(C.consumerForum(30000000).forum));
 is("consumer complaint", C.buildConsumerComplaint(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" }), 100000).indexOf("DISTRICT CONSUMER") > 0);
 is("consumer flag", C.isConsumer(rule("flight")) && !C.isConsumer(rule("gst-refund")));
-is("rule count", C.RULES.length === 28);
+is("rule count", C.RULES.length === 35);
+// --- v3.1
+eq("DICGC cap", rule("deposit-insurance").compute({ bal: "800000" }).amount, 500000);
+eq("DICGC set-off", rule("deposit-insurance").compute({ bal: "300000", owe: "50000" }).amount, 250000);
+is("DICGC due", U.iso(rule("deposit-insurance").compute({ bal: "100000", aid: "2026-01-01" }).due) === "2026-04-01");
+// crop: cutoff 1 Jun, penalty from 11 Jun, paid 11 Jul = 30 days
+eq("crop 12%", rule("crop-insurance").compute({ amount: "50000", cutoff: "2026-06-01", paid: "2026-07-11" }).amount, 50000 * 0.12 * 30 / 365);
+eq("crop on time", rule("crop-insurance").compute({ amount: "50000", cutoff: "2026-06-01", paid: "2026-06-08" }).amount, 0);
+// cane: delivered 1 Jan, due 15 Jan, paid 14 Feb = 30 days
+eq("cane 15%", rule("cane-dues").compute({ amount: "200000", delivered: "2026-01-01", paid: "2026-02-14" }).amount, 200000 * 0.15 * 30 / 365);
+eq("retrench 5y7m", rule("retrenchment").compute({ pay: "30000", years: "5", months: "7" }).amount, 30000 / 30 * 15 * 6);
+eq("retrench + notice", rule("retrenchment").compute({ pay: "30000", years: "5", months: "0", notice: true }).amount, 75000 + 30000);
+eq("retrench <1y", rule("retrenchment").compute({ pay: "30000", years: "0", months: "8" }).amount, 0);
+eq("LPG death + medical cap + property cap", rule("lpg-accident").compute({ deaths: "1", injured: "2", med: "600000", prop: "500000" }).amount, 600000 + 400000 + 200000);
+eq("speed post delay", rule("speed-post").compute({ kind: "delay", fee: "90" }).amount, 90);
+eq("speed post loss", rule("speed-post").compute({ kind: "loss", fee: "90" }).amount, 180);
+eq("speed post loss cap", rule("speed-post").compute({ kind: "loss", fee: "700" }).amount, 1000);
+eq("registered", rule("speed-post").compute({ kind: "reg" }).amount, 100);
+eq("air domestic tier", rule("air-accident").compute({ route: "dom" }).amount, 2000000);
+eq("air intl tier", rule("air-accident").compute({ route: "intl", sdr: "115" }).amount, 151880 * 115);
+eq("air proven loss", rule("air-accident").compute({ route: "dom", loss: "5000000" }).amount, 5000000);
+is("post consumer", C.isConsumer(rule("speed-post")));
 
 // --- every rule produces a letter when money is owed, and every rule has a source URL
 C.RULES.forEach(function (x) { is("source " + x.id, /^https:\/\//.test(x.source.url)); is("escalation " + x.id, x.escalate.length > 0); });
