@@ -235,6 +235,19 @@
       rows: {
         fuse: { kind: "perhour", u: 3, r: 18, single: 50, cap: 500 }, recon: { kind: "perhour", u: 4, r: 12, single: 50, cap: 250 },
         conn: { kind: "perweek", u: 7, r: 15, single: 50 }
+      } },
+    DL: { name: "Delhi", reg: "DERC (Supply Code and Performance Standards) Regulations, 2017, as amended (Fourth Amendment)",
+      url: "https://www.derc.gov.in/sites/default/files/4th-Amendment-SOP.pdf",
+      note: "Delhi pays ₹50 per hour for the first two hours of delay and ₹100 per hour after that, with no upper limit stated. If the interruption recurs, compensation runs from the first default.",
+      rows: {
+        fuse: { kind: "perhour2", u: 3, r: 3, single: 50, after: 100 }
+      } },
+    KL: { name: "Kerala", reg: "KSERC (Standards of Performance of Distribution Licensees) Regulations, 2015, as amended in 2026",
+      url: "https://www.onmanorama.com/news/kerala/2026/03/11/kerala-power-compensation-kseb.html",
+      note: "Kerala figures come from a March 2026 press report of the amendment; we could not read the notified text or its start date. Compensation is credited automatically as a rebate in your next bill. Difficult-terrain areas get longer limits (fuse 8 h, line 12 h, transformer 36 h).",
+      rows: {
+        fuse: { kind: "hours", u: 4, r: 6, single: 100 }, line: { kind: "hours", u: 6, r: 8, single: 100 },
+        dt: { kind: "hours", u: 18, r: 24, single: 100 }
       } }
   };
   var POWER_OPTS = Object.keys(POWER_LABELS).map(function (k) { return { value: k, label: POWER_LABELS[k][0] }; });
@@ -1139,7 +1152,7 @@
       id: "electricity",
       sector: "Electricity",
       title: "Power cut, meter or new connection not fixed in time",
-      blurb: "Fixed compensation in Telangana, Andhra Pradesh and Maharashtra",
+      blurb: "Fixed compensation in Telangana, Andhra Pradesh, Maharashtra, Delhi and Kerala",
       regulator: "State ERC",
       source: { name: POWER_BY.TG.reg, url: POWER_BY.TG.url },
       escalate: ESC.power,
@@ -1159,7 +1172,7 @@
         var tbl = POWER_BY[v.state || "TG"], key = v.ev || "fuse";
         var e = tbl.rows[key], label = POWER_LABELS[key][0];
         var src = { name: tbl.reg, url: tbl.url };
-        if (!e) return { amount: 0, info: true, source: src, lines: ["Our " + tbl.name + " table has no fixed compensation for this event yet."], notes: ["You can still complain to the DISCOM and its Consumer Grievance Redressal Forum.", "States covered so far: Telangana, Andhra Pradesh and Maharashtra. More are being added."] };
+        if (!e) return { amount: 0, info: true, source: src, lines: ["Our " + tbl.name + " table has no fixed compensation for this event yet."], notes: ["You can still complain to the DISCOM and its Consumer Grievance Redressal Forum.", "States covered so far: Telangana, Andhra Pradesh, Maharashtra, Delhi and Kerala. More are being added."] };
         var rural = v.area === "r";
         var limit = rural ? e.r : e.u;
         var rate = v.many && e.many != null ? e.many : e.single;
@@ -1168,7 +1181,8 @@
           var h = num(v.hours);
           if (!(h > 0)) return { error: "Enter the hours taken to restore supply." };
           var owed = 0, how;
-          if (e.kind === "perhour") { var over = Math.max(0, Math.ceil(h - limit)); owed = Math.min(e.cap, over * rate); how = over ? over + " hour(s) late × " + inr(rate) + " = " + inr(over * rate) + " (maximum " + inr(e.cap) + ")" : "within the standard"; }
+          if (e.kind === "perhour2") { var ov = Math.max(0, Math.ceil(h - limit)); owed = rate * Math.min(ov, 2) + e.after * Math.max(0, ov - 2); how = ov ? ov + " hour(s) late: " + inr(rate) + "/hour for the first 2, " + inr(e.after) + "/hour after = " + inr(owed) : "within the standard"; }
+          else if (e.kind === "perhour") { var over = Math.max(0, Math.ceil(h - limit)); owed = Math.min(e.cap, over * rate); how = over ? over + " hour(s) late × " + inr(rate) + " = " + inr(over * rate) + " (maximum " + inr(e.cap) + ")" : "within the standard"; }
           else { owed = h > limit ? rate : 0; how = owed ? "standard missed: " + inr(rate) + " per case" + (v.many && e.many != null ? " for each affected consumer" : "") : "within the standard"; }
           res = { amount: owed, lines: ["Standard: within " + limit + " hours (" + (rural ? "rural" : "city or town") + ")", "Took " + h + " hours — " + how], notes: [] };
         } else {
@@ -1856,6 +1870,67 @@
     }
   );
   CONSUMER_SECTORS.push("Post & courier");
+
+  /* ================= version 3.2: rail refunds, cheque collection ================= */
+  ESC.rail = ["File the TDR (Ticket Deposit Receipt) on the IRCTC website or app for an e-ticket, or surrender a counter ticket at the station.", "If the refund is refused or late, complain on RailMadad.", "Then go to the consumer commission."];
+  esc("rail", "RailMadad / the Chief Commercial Manager of the zonal railway", 30);
+  RULES.push(
+    {
+      id: "train-late", sector: "Rail travel", regulator: "Railways",
+      title: "Train ran more than 3 hours late, so I did not travel",
+      blurb: "Full fare back, with no cancellation charge",
+      source: { name: "Railway Passengers (Cancellation of Ticket and Refund of Fare) Rules, 2015 (G.S.R. 836(E), 4 November 2015), Rule 13", url: "https://future.indiankanoon.org/doc/178452969/" },
+      escalate: ESC.rail,
+      fields: [
+        { id: "fare", type: "number", label: "Total fare on the ticket (₹)", required: true },
+        { id: "late", type: "number", label: "Hours the train was late at your boarding station", required: true },
+        { id: "kind", type: "select", label: "Ticket", options: [{ value: "e", label: "E-ticket (IRCTC website or app)" }, { value: "c", label: "Counter ticket (reserved)" }] },
+        { id: "intime", type: "check", label: "I filed the TDR before the train actually left (e-ticket) / surrendered the ticket within 3 hours of its actual departure (counter)" },
+        { id: "none", type: "check", label: "No passenger on the ticket travelled" }
+      ],
+      compute: function (v) {
+        var f = num(v.fare), h = num(v.late);
+        if (!(f > 0)) return { error: "Enter the fare." };
+        if (!(h >= 0)) return { error: "Enter the hours of delay." };
+        var lines = [], notes = ["Applies to reserved, RAC and wait-listed tickets, including Tatkal.", "If you miss a connecting train because the first train ran late, the untravelled part is refunded too (Rule 13(3)) — file a TDR within 3 hours of arrival."];
+        if (h <= 3) return { amount: 0, lines: ["The train was " + h + " hours late. The full refund needs a delay of more than 3 hours at your boarding station."], notes: ["Ordinary cancellation charges apply instead."] };
+        if (!v.intime || !v.none) {
+          lines.push("Delay of " + h + " hours qualifies, but:");
+          if (!v.none) lines.push("the full refund applies only when no passenger on the ticket travelled;");
+          if (!v.intime) lines.push(v.kind === "c" ? "the ticket had to be surrendered within 3 hours of the actual departure." : "the TDR had to be filed before the train actually left.");
+          return { amount: 0, lines: lines, notes: notes };
+        }
+        return { amount: f, lines: ["Train late by " + h + " hours (more than 3) and nobody travelled: full refund of " + inr(f) + ", with no cancellation charge or clerkage."], notes: notes,
+          letter: { subject: "Full refund — train late by more than three hours, Rule 13 of the Railway Refund Rules 2015", facts: ["PNR [number], train [number] on [date], ran " + h + " hours late at my boarding station.", "None of us travelled, and the " + (v.kind === "c" ? "ticket was surrendered within 3 hours of departure" : "TDR was filed before the actual departure") + "."], ask: "Please refund the full fare of " + inr(f) + "." } };
+      }
+    },
+    {
+      id: "cheque-delay", sector: "Banking & payments", regulator: "RBI",
+      title: "Bank took too long to credit a cheque",
+      blurb: "Interest for the days of delay at the rate in the bank's policy",
+      source: { name: "RBI circulars on Cheque Collection Policy (DPSS.CO.CHD.No.284/03.06.03/2012-13, 13 Aug 2012 for local cheques; DBOD circular of 24 Nov 2008 for outstation cheques) and RBI FAQ on collection of instruments", url: "https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=7502" },
+      escalate: ESC.rbi,
+      fields: [
+        { id: "kind", type: "select", label: "Cheque", options: [{ value: "local", label: "Local cheque" }, { value: "out", label: "Outstation cheque" }] },
+        { id: "amount", type: "number", label: "Cheque amount (₹)", required: true },
+        { id: "days", type: "number", label: "Days of delay beyond the period in your bank's cheque collection policy", required: true },
+        { id: "rate", type: "number", label: "Rate % a year: the rate in the bank's policy; if none — savings rate (local) or fixed-deposit rate for that period (outstation)", required: true },
+        { id: "abn", showIf: function (v) { return v.kind === "out"; }, type: "check", label: "The delay was abnormal and caused by the branch" }
+      ],
+      compute: function (v) {
+        var a = num(v.amount), d = num(v.days), r = num(v.rate);
+        if (!(a > 0)) return { error: "Enter the cheque amount." };
+        if (!(d > 0)) return { error: "Enter the days of delay." };
+        if (!(r > 0)) return { error: "Enter the rate." };
+        var extra = v.kind === "out" && v.abn ? 2 : 0, rr = r + extra, i = round2(a * rr / 100 * d / 365);
+        return { amount: i, lateDays: d,
+          lines: ["Rate: " + r + "%" + (extra ? " + 2% for abnormal delay = " + rr + "%" : ""), inr(a) + " × " + rr + "% × " + d + "/365 = " + inr(i)],
+          notes: ["Your bank's Cheque Collection Policy (on its website) states the collection period and the compensation rate; that rate applies first.", "Compensation should be paid without your having to ask for it.", "If the cheque is lost in transit or clearing, the bank must tell you at once and pay for obtaining a duplicate, with interest for the reasonable delay."],
+          letter: { subject: "Compensation for delayed credit of " + (v.kind === "out" ? "outstation" : "local") + " cheque", facts: ["I deposited cheque number [number] for " + inr(a) + " on [date].", "It was credited " + d + " day(s) after the period stated in your Cheque Collection Policy."], ask: "Please pay compensation of " + inr(i) + " at " + rr + "% a year for the delay." } };
+      }
+    }
+  );
+  CONSUMER_SECTORS.push("Rail travel");
 
   /* ---------------- caveats added after the source re-check of 7 December 2026 ---------------- */
   var RECHECK = "Re-check of 7 Dec 2026: ";

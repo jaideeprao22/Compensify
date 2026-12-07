@@ -3,7 +3,7 @@
  "license": "MIT",
  "author": "Dr. Jaideep Rao M.",
  "verified": "2026-12-06",
- "count": 35,
+ "count": 37,
  "rules": [
   {
    "id": "failed-payment",
@@ -534,7 +534,7 @@
    "id": "electricity",
    "sector": "Electricity",
    "title": "Power cut, meter or new connection not fixed in time",
-   "summary": "Fixed compensation in Telangana, Andhra Pradesh and Maharashtra",
+   "summary": "Fixed compensation in Telangana, Andhra Pradesh, Maharashtra, Delhi and Kerala",
    "authority": "State ERC",
    "source": "TSERC (now TGERC) Regulation No. 5 of 2016 — Licensees' Standards of Performance",
    "source_url": "https://tgerc.telangana.gov.in/final.php",
@@ -1127,6 +1127,82 @@
      "id": "sdr",
      "type": "number",
      "label": "Rupees per SDR today (see the RBI or IMF website)"
+    }
+   ]
+  },
+  {
+   "id": "train-late",
+   "sector": "Rail travel",
+   "title": "Train ran more than 3 hours late, so I did not travel",
+   "summary": "Full fare back, with no cancellation charge",
+   "authority": "Railways",
+   "source": "Railway Passengers (Cancellation of Ticket and Refund of Fare) Rules, 2015 (G.S.R. 836(E), 4 November 2015), Rule 13",
+   "source_url": "https://future.indiankanoon.org/doc/178452969/",
+   "escalate_to": "RailMadad / the Chief Commercial Manager of the zonal railway",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "fare",
+     "type": "number",
+     "label": "Total fare on the ticket (₹)"
+    },
+    {
+     "id": "late",
+     "type": "number",
+     "label": "Hours the train was late at your boarding station"
+    },
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "Ticket"
+    },
+    {
+     "id": "intime",
+     "type": "check",
+     "label": "I filed the TDR before the train actually left (e-ticket) / surrendered the ticket within 3 hours of its actual departure (counter)"
+    },
+    {
+     "id": "none",
+     "type": "check",
+     "label": "No passenger on the ticket travelled"
+    }
+   ]
+  },
+  {
+   "id": "cheque-delay",
+   "sector": "Banking & payments",
+   "title": "Bank took too long to credit a cheque",
+   "summary": "Interest for the days of delay at the rate in the bank's policy",
+   "authority": "RBI",
+   "source": "RBI circulars on Cheque Collection Policy (DPSS.CO.CHD.No.284/03.06.03/2012-13, 13 Aug 2012 for local cheques; DBOD circular of 24 Nov 2008 for outstation cheques) and RBI FAQ on collection of instruments",
+   "source_url": "https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=7502",
+   "escalate_to": "The RBI Ombudsman (file online at cms.rbi.org.in)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "Cheque"
+    },
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Cheque amount (₹)"
+    },
+    {
+     "id": "days",
+     "type": "number",
+     "label": "Days of delay beyond the period in your bank's cheque collection policy"
+    },
+    {
+     "id": "rate",
+     "type": "number",
+     "label": "Rate % a year: the rate in the bank's policy; if none — savings rate (local) or fixed-deposit rate for that period (outstation)"
+    },
+    {
+     "id": "abn",
+     "type": "check",
+     "label": "The delay was abnormal and caused by the branch"
     }
    ]
   }
