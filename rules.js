@@ -1663,6 +1663,35 @@
   }
   function isConsumer(rule) { return CONSUMER_SECTORS.indexOf(rule.sector) >= 0; }
 
+  /* ---------------- caveats added after the source re-check of 7 December 2026 ---------------- */
+  var RECHECK = "Re-check of 7 Dec 2026: ";
+  var CAVEAT = {
+    "property-documents": "The ₹5,000 a day applies where the delay is the lender's fault. It covers loans where release fell due on or after 1 December 2023.",
+    "deceased-claim": "The interest and the ₹5,000 a day apply to delay that is the bank's fault. Banks had until 31 March 2026 to implement these Directions; Bank Rate + 4% is the minimum.",
+    "gst-refund": "6% is the ceiling notified under Section 56. The 9% rate applies only where the refund arises from an order that has become final, and the 60 days then run from the application made after that order.",
+    "income-tax-refund": "No interest is due where the refund is less than 10% of the tax determined. Other kinds of refund have different start dates under Section 437.",
+    "epf-claim": "The rule says penal interest 'may be charged', and only where the delay is without sufficient cause. Under the EPF framework notified in 2026, eligible PF withdrawals are to be settled in 3 days; the 12% still runs for delay beyond 20 days.",
+    "msme-payment": RECHECK + "the interest formula and the 45-day limit were confirmed on the official page; the 15-day period where there is no written agreement (Section 15) was not shown there.",
+    "insurance-claim": RECHECK + "the IRDAI website could not be opened, so these timelines and the Bank Rate + 2% rule were not re-read. Open the source link before you claim.",
+    "ipo-unblock": RECHECK + "SEBI's page did not show the circular's text, so the ₹100 a day / 15% figure was not re-read. SEBI's circular of April 2022 confirms that banks must compensate for delayed unblocking.",
+    "gratuity": RECHECK + "the Code says only that the rate is notified by the Central Government; the 10% figure was not found in the text we read.",
+    "flight": RECHECK + "the cancellation and denied-boarding amounts were confirmed on the official press note. The downgrade refund shares were not shown there; read the DGCA rule before claiming for a downgrade.",
+    "baggage": RECHECK + "the 1,519 SDR international limit was confirmed from secondary sources; the ₹20,000 domestic figure was not re-read.",
+    "telecom-outage": "The linked 2026 amendment extends the rebate to wireline broadband and takes effect on 1 January 2027."
+  };
+  RULES.forEach(function (r) {
+    if (!CAVEAT[r.id] && r.id !== "electricity") return;
+    var inner = r.compute;
+    r.compute = function (v) {
+      var res = inner(v);
+      if (!res || res.error) return res;
+      var c = CAVEAT[r.id];
+      if (r.id === "electricity") c = (v.state || "TG") === "TG" ? RECHECK + "the Telangana amounts were not shown on the regulator's page (it lists Regulation 5 of 2016 only). Andhra Pradesh and Maharashtra amounts were confirmed." : null;
+      if (c) res.notes = (res.notes || []).concat([c]);
+      return res;
+    };
+  });
+
   /* ---------------- second stage: when to escalate, and the letter ---------------- */
   function escalationDate(rule, sent) {
     var d = D(sent);
