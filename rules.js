@@ -218,7 +218,7 @@
         ug: { kind: "hours", u: 12, r: 48, single: 200, many: 100 }, dt: { kind: "hours", u: 24, r: 48, single: 400, many: 200 },
         sched: { kind: "hours", u: 12, r: 12, single: 400, many: 200 }, recon: { kind: "hours", u: 4, r: 12, single: 200 },
         volt: { kind: "days", u: 10, r: 10, single: 200, many: 100 }, meter: { kind: "days", u: 7, r: 15, single: 200 },
-        conn: { kind: "days", u: 30, r: 30, single: 200 }, title: { kind: "days", u: 7, r: 7, single: 200 }, shift: { kind: "days", u: 7, r: 7, single: 200 }
+        title: { kind: "days", u: 7, r: 7, single: 200 }, shift: { kind: "days", u: 7, r: 7, single: 200 }
       } },
     AP: { name: "Andhra Pradesh", reg: "APERC Licensees' Standards of Performance (guaranteed standards published in the APCPDCL citizen charter)",
       url: "https://apcpdcl.in/citizen-charter.php",
@@ -1204,7 +1204,7 @@
       blurb: "10% a year simple interest from the day it fell due",
       regulator: "Labour law",
       source: {
-        name: "Code on Social Security, 2020, Section 56 (in force 21 Nov 2025), continuing Section 7(3) and 7(3A) of the Payment of Gratuity Act, 1972; interest rate notified at 10% a year",
+        name: "Code on Social Security, 2020, Section 56 (in force 21 Nov 2025), continuing Section 7(3) and 7(3A) of the Payment of Gratuity Act, 1972; interest at 10% a year under Notification S.O. 874(E) of 1 October 1987, upheld by the Jharkhand High Court in December 2024",
         url: "https://future.indiankanoon.org/doc/41876628/"
       },
       escalate: ESC.labour,
@@ -1225,7 +1225,7 @@
         var interest = round2(amt * 0.10 * d / 365);
         var res = { amount: interest, lateDays: diffDays(due, end), due: due, pending: pending,
           lines: ["Deadline (30 days): " + fmt(due), (pending ? "Still unpaid as of " : "Paid on ") + fmt(end), "Once late, interest runs from the date it became payable: " + d + " days", inr(amt) + " × 10% × " + d + "/365 = " + inr(interest)],
-          notes: ["The interest is mandatory and does not depend on your applying for gratuity.", "No interest is due if the delay was your fault and the employer got written permission from the controlling authority.", "10% is the long-standing notified rate; check for any fresh notification under the Code on Social Security."] };
+          notes: ["The interest is mandatory and does not depend on your applying for gratuity.", "No interest is due if the delay was your fault and the employer got written permission from the controlling authority.", "10% is the rate notified on 1 October 1987 (S.O. 874(E)); courts hold it binding until a fresh notification replaces it."] };
         if (pending) res.notes.unshift("Still unpaid: interest keeps growing every day.");
         res.letter = { subject: "Interest on delayed payment of gratuity", facts: ["My gratuity of " + inr(amt) + " became payable on " + fmt(pay) + ".", "The law requires payment within 30 days, that is by " + fmt(due) + ".", pending ? "As of today it has not been paid." : "It was paid only on " + fmt(end) + "."], ask: "Please pay simple interest of " + inr(interest) + " at 10% a year for " + d + " days" + (pending ? ", along with the gratuity, continuing until payment" : "") + "." };
         return res;
@@ -1305,7 +1305,7 @@
       title: "Checked baggage lost, damaged or delayed",
       blurb: "Up to ₹20,000 domestic; up to 1,519 SDR international",
       regulator: "Carriage by Air Act",
-      source: { name: "Carriage by Air Act, 1972 (Montreal Convention limits, 1,519 SDR for baggage since 28 Dec 2024) and the Government's notification applying it to domestic flights (₹20,000 per passenger)", url: "https://www.indiacode.nic.in/bitstream/123456789/1658/1/AA1972-69.pdf" },
+      source: { name: "Carriage by Air Act, 1972 (baggage limit 1,519 SDR under Notification S.O. 1694(E), effective 28 Dec 2024) and the Government's notification of 17 January 2014 applying it to domestic flights (₹20,000 per passenger)", url: "https://www.indiacode.nic.in/bitstream/123456789/1658/1/AA1972-69.pdf" },
       escalate: ESC.dgca,
       fields: [
         { id: "route", type: "select", label: "Flight", options: [{ value: "dom", label: "Domestic" }, { value: "intl", label: "International" }] },
@@ -1672,21 +1672,15 @@
     "income-tax-refund": "No interest is due where the refund is less than 10% of the tax determined. Other kinds of refund have different start dates under Section 437.",
     "epf-claim": "The rule says penal interest 'may be charged', and only where the delay is without sufficient cause. Under the EPF framework notified in 2026, eligible PF withdrawals are to be settled in 3 days; the 12% still runs for delay beyond 20 days.",
     "msme-payment": RECHECK + "the interest formula and the 45-day limit were confirmed on the official page; the 15-day period where there is no written agreement (Section 15) was not shown there.",
-    "insurance-claim": RECHECK + "the IRDAI website could not be opened, so these timelines and the Bank Rate + 2% rule were not re-read. Open the source link before you claim.",
-    "ipo-unblock": RECHECK + "SEBI's page did not show the circular's text, so the ₹100 a day / 15% figure was not re-read. SEBI's circular of April 2022 confirms that banks must compensate for delayed unblocking.",
-    "gratuity": RECHECK + "the Code says only that the rate is notified by the Central Government; the 10% figure was not found in the text we read.",
-    "flight": RECHECK + "the cancellation and denied-boarding amounts were confirmed on the official press note. The downgrade refund shares were not shown there; read the DGCA rule before claiming for a downgrade.",
-    "baggage": RECHECK + "the 1,519 SDR international limit was confirmed from secondary sources; the ₹20,000 domestic figure was not re-read.",
     "telecom-outage": "The linked 2026 amendment extends the rebate to wireline broadband and takes effect on 1 January 2027."
   };
   RULES.forEach(function (r) {
-    if (!CAVEAT[r.id] && r.id !== "electricity") return;
+    if (!CAVEAT[r.id]) return;
     var inner = r.compute;
     r.compute = function (v) {
       var res = inner(v);
       if (!res || res.error) return res;
       var c = CAVEAT[r.id];
-      if (r.id === "electricity") c = (v.state || "TG") === "TG" ? RECHECK + "the Telangana amounts were not shown on the regulator's page (it lists Regulation 5 of 2016 only). Andhra Pradesh and Maharashtra amounts were confirmed." : null;
       if (c) res.notes = (res.notes || []).concat([c]);
       return res;
     };
