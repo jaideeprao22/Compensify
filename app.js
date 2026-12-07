@@ -95,10 +95,14 @@
     ["A builder gave my flat or plot late", ["rera-possession"]],
     ["A tax refund came late", ["income-tax-refund", "gst-refund"]],
     ["I left a job or retired: PF, gratuity or pension", ["epf-claim", "gratuity-amount", "gratuity", "pension-delay"]],
-    ["Someone was hurt or killed on the road, on the railway, or at work", ["road-accident", "rail-accident", "work-injury"]],
+    ["Someone was hurt or killed on the road, on the railway, at work, on a flight or in an LPG fire", ["road-accident", "rail-accident", "work-injury", "air-accident", "lpg-accident"]],
     ["A long power cut, or my mobile network was down for days", ["electricity", "telecom-outage"]],
     ["A buyer paid my small business late", ["msme-payment"]],
-    ["I withdrew from a college and they kept my fees", ["fee-refund"]]
+    ["I withdrew from a college and they kept my fees", ["fee-refund"]],
+    ["My bank collapsed or was put under RBI restrictions", ["deposit-insurance"]],
+    ["I am a farmer: crop insurance or sugarcane payment came late", ["crop-insurance", "cane-dues"]],
+    ["I was laid off permanently (retrenched)", ["retrenchment", "gratuity-amount"]],
+    ["A Speed Post or registered letter was late, lost or damaged", ["speed-post"]]
   ];
   function wizIds() { var ids = {}, any = false; WIZ.forEach(function (w, i) { if (picked[i]) { any = true; w[1].forEach(function (id) { ids[id] = 1; }); } }); return any ? ids : null; }
   function renderWiz() {

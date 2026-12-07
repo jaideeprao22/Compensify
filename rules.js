@@ -1663,6 +1663,200 @@
   }
   function isConsumer(rule) { return CONSUMER_SECTORS.indexOf(rule.sector) >= 0; }
 
+  /* ================= version 3.1: farmers, deposits, retrenchment, LPG, post, air accidents ================= */
+  ESC.dicgc = ["Give the bank your claim willingness and an alternate bank account as soon as the RBI restrictions start, so your name is on the list the bank sends to DICGC within 45 days.", "If you are not paid within 90 days, write to DICGC and to the RBI.", "Keep your passbook or deposit receipts."];
+  ESC.crop = ["Complain to the insurance company and the bank or CSC where you enrolled; keep the application number.", "Escalate to the District Level Grievance Redressal Committee under PMFBY.", "From Kharif 2024 the 12% penalty is calculated automatically on the National Crop Insurance Portal: ask for it to be credited."];
+  ESC.cane = ["Write to the sugar mill with your delivery slips and ask for the price with interest.", "Complain to the Cane Commissioner or District Collector of your State, who can recover dues as arrears of land revenue."];
+  ESC.retrench = ["Ask the employer in writing for the compensation, notice pay and re-skilling fund credit.", "Raise an industrial dispute before the conciliation officer of the appropriate Government.", "You can then go to the Industrial Tribunal."];
+  ESC.lpg = ["Tell your LPG distributor and the oil company in writing at once; they report the accident to the insurer.", "Keep the police report, death or post-mortem certificate, and original medical bills.", "If the claim is not settled, complain on the oil company's grievance portal and then to the consumer commission."];
+  ESC.post = ["Complain at the post office of booking, or online on the India Post portal, within three months of booking.", "If unresolved, write to the Postmaster General of the circle; then the consumer commission."];
+  ESC.air = ["Write to the airline's grievance officer with your ticket and medical or death records.", "Claim within two years of the accident.", "If unresolved, file in the consumer commission; claims above the first tier need proof that the airline was at fault — or the airline must prove it was not."];
+  esc("dicgc", "The Deposit Insurance and Credit Guarantee Corporation, Mumbai", 90, true);
+  esc("crop", "The District Level Grievance Redressal Committee (PMFBY)", 30);
+  esc("cane", "The Cane Commissioner of the State", 15);
+  esc("retrench", "The Conciliation Officer, Labour Department", 30);
+  esc("lpg", "The Grievance Officer of the oil marketing company (IOCL / BPCL / HPCL)", 30);
+  esc("post", "The Postmaster General of the postal circle", 30);
+  esc("air", "The Grievance Officer of the airline", 30);
+
+  RULES.push(
+    {
+      id: "deposit-insurance", sector: "Banking & payments", regulator: "DICGC",
+      title: "My bank failed or was put under RBI restrictions",
+      blurb: "Deposits insured up to ₹5 lakh, paid within 90 days",
+      source: { name: "Deposit Insurance and Credit Guarantee Corporation Act, 1961, Sections 16 and 18A (in force 1 September 2021); cover of ₹5 lakh per depositor per bank from 4 February 2020", url: "https://dicgc.org.in/sites/default/files/2024-09/Claims%20FAQs_Banks_0.pdf" },
+      escalate: ESC.dicgc,
+      fields: [
+        { id: "bal", type: "number", label: "Total of all your deposits in that bank, principal plus interest, held in the same name and capacity (₹)", required: true },
+        { id: "owe", type: "number", label: "Any loan you owe the same bank (₹, optional)" },
+        { id: "aid", type: "date", label: "Date the RBI restrictions (All-Inclusive Directions) started" }
+      ],
+      compute: function (v) {
+        var b = num(v.bal), o = num(v.owe);
+        if (!(b > 0)) return { error: "Enter your deposit balance." };
+        if (!(o > 0)) o = 0;
+        var net = Math.max(0, b - o), amt = Math.min(net, 500000), lines = [];
+        if (o) lines.push("Deposits " + inr(b) + " − loan set off " + inr(o) + " = " + inr(net));
+        lines.push("Insured: the lower of " + inr(net) + " and " + inr(500000) + " = " + inr(amt));
+        var res = { amount: amt, lines: lines,
+          notes: ["The ₹5 lakh limit is per depositor per bank, covering principal and interest. Deposits in different branches of the same bank are added together.", "Accounts held in a different capacity (for example a joint account, or as a partner or guardian) get a separate ₹5 lakh.", "If the bank goes into liquidation instead, DICGC pays within 2 months of getting the claim list from the liquidator."] };
+        var aid = D(v.aid);
+        if (aid) { var due = addDays(aid, 90); res.due = due; res.lines.push("Payable within 90 days of the restrictions: by " + fmt(due)); }
+        res.letter = { subject: "Claim for deposit insurance — Section 18A, DICGC Act 1961", facts: ["I hold deposits of " + inr(b) + " with [bank], which was placed under All-Inclusive Directions on " + (aid ? fmt(aid) : "[date]") + ".", "My alternate bank account for payment: [account details]."], ask: "Please include my claim of " + inr(amt) + " in the list sent to DICGC and pay it within 90 days." };
+        return res;
+      }
+    },
+    {
+      id: "crop-insurance", sector: "Farming", regulator: "PMFBY",
+      title: "Crop insurance (PMFBY) claim paid late",
+      blurb: "Insurer pays 12% a year for the delay",
+      source: { name: "Pradhan Mantri Fasal Bima Yojana — Revamped Operational Guidelines: 12% a year penal interest payable by the insurance company to farmers for delayed claims (Lok Sabha answers of 2024–25)", url: "https://eparlib.sansad.in/bitstream/123456789/2985398/1/AU2508_gdhK8C.pdf" },
+      escalate: ESC.crop,
+      fields: [
+        { id: "amount", type: "number", label: "Claim amount (₹)", required: true },
+        { id: "cutoff", type: "date", label: "Prescribed cut-off date for paying the claim (ask the bank, CSC or insurer)", required: true },
+        { id: "paid", type: "date", label: "Date the claim reached your account (blank if still unpaid)" }
+      ],
+      compute: function (v) {
+        var a = num(v.amount), c = D(v.cutoff);
+        if (!(a > 0)) return { error: "Enter the claim amount." };
+        if (!c) return { error: "Enter the cut-off date." };
+        var start = addDays(c, 10), pending = !D(v.paid), end = pending ? today() : D(v.paid);
+        var late = Math.max(0, diffDays(start, end)), i = round2(a * 0.12 * late / 365);
+        var res = { amount: i, lateDays: late, due: start, pending: pending,
+          lines: ["Penalty runs for delay beyond 10 days of the cut-off: from " + fmt(start), (pending ? "Still unpaid as of " : "Paid on ") + fmt(end), inr(a) + " × 12% × " + late + "/365 = " + inr(i)],
+          notes: ["The penalty applies only where the State sent the yield or crop-loss data and paid its share of premium subsidy on time; otherwise the delay is on the State, which pays 12% to the insurer.", "From Kharif 2024 the penalty is calculated automatically on the National Crop Insurance Portal."] };
+        if (pending) res.notes.unshift("Still unpaid: the penalty keeps growing every day.");
+        res.letter = { subject: "Penal interest on delayed PMFBY claim", facts: ["My PMFBY claim of " + inr(a) + " for [crop, season] was due by the cut-off date of " + fmt(c) + ". Application number: [number].", pending ? "As of today it has not been paid." : "It was paid only on " + fmt(end) + "."], ask: "Please pay penal interest of " + inr(i) + " at 12% a year as required by the PMFBY Operational Guidelines." };
+        return res;
+      }
+    },
+    {
+      id: "cane-dues", sector: "Farming", regulator: "Sugarcane Order",
+      title: "Sugar mill paid for my sugarcane late",
+      blurb: "15% a year after 14 days from delivery",
+      source: { name: "Sugarcane (Control) Order, 1966, Clause 3(3) and 3(3A) — price within 14 days of delivery, then interest at 15% a year", url: "https://future.indiankanoon.org/doc/37174295/" },
+      escalate: ESC.cane,
+      fields: [
+        { id: "amount", type: "number", label: "Cane price due (₹)", required: true },
+        { id: "delivered", type: "date", label: "Date of delivery", required: true },
+        { id: "paid", type: "date", label: "Date paid (blank if still unpaid)" }
+      ],
+      compute: function (v) {
+        var a = num(v.amount), d = D(v.delivered);
+        if (!(a > 0)) return { error: "Enter the amount due." };
+        if (!d) return { error: "Enter the date of delivery." };
+        var due = addDays(d, 14), pending = !D(v.paid), end = pending ? today() : D(v.paid);
+        var late = Math.max(0, diffDays(due, end)), i = round2(a * 0.15 * late / 365);
+        var res = { amount: i, lateDays: late, due: due, pending: pending,
+          lines: ["Due within 14 days of delivery: " + fmt(due), (pending ? "Still unpaid as of " : "Paid on ") + fmt(end), inr(a) + " × 15% × " + late + "/365 = " + inr(i)],
+          notes: ["The 14 days can differ only if you agreed otherwise in writing.", "Some States have their own cane laws with different interest rules (Uttar Pradesh, for example, has 12% with power to waive); the Central order's 15% is the baseline.", "Interest paid to a cane growers' society must be passed on to you."] };
+        if (pending) res.notes.unshift("Still unpaid: interest keeps growing every day.");
+        res.letter = { subject: "Interest on delayed cane price — Clause 3(3A), Sugarcane (Control) Order 1966", facts: ["I delivered sugarcane worth " + inr(a) + " on " + fmt(d) + ". Delivery slip: [number].", pending ? "As of today the price has not been paid." : "The price was paid only on " + fmt(end) + "."], ask: "Please pay interest of " + inr(i) + " at 15% a year for the delay beyond 14 days." };
+        return res;
+      }
+    },
+    {
+      id: "retrenchment", sector: "Employment", regulator: "Labour law",
+      title: "I was retrenched (laid off permanently)",
+      blurb: "15 days' average pay per year + a month's notice pay",
+      source: { name: "Industrial Relations Code, 2020, Section 70 (in force 21 November 2025; earlier Section 25F of the Industrial Disputes Act, 1947) and Section 83 (worker re-skilling fund)", url: "https://future.indiankanoon.org/doc/56456319/" },
+      escalate: ESC.retrench,
+      fields: [
+        { id: "pay", type: "number", label: "Average monthly pay (basic + dearness allowance + other cash allowances) (₹)", required: true },
+        { id: "years", type: "number", label: "Completed years of continuous service", required: true },
+        { id: "months", type: "number", label: "Extra months beyond those years" },
+        { id: "notice", type: "check", label: "I was not given one month's written notice" }
+      ],
+      compute: function (v) {
+        var p = num(v.pay), y = Math.floor(num(v.years)), m = num(v.months);
+        if (!(p > 0)) return { error: "Enter your average monthly pay." };
+        if (!(m > 0)) m = 0;
+        if (y < 1) return { amount: 0, lines: ["Retrenchment compensation needs at least one year of continuous service."], notes: [] };
+        var yrs = y + (m > 6 ? 1 : 0), daily = p / 30, comp = round2(daily * 15 * yrs), np = v.notice ? p : 0, rf = round2(daily * 15);
+        var total = round2(comp + np);
+        var lines = ["Years counted: " + yrs + (m > 6 ? " (a part-year over six months counts)" : ""), "15 days' average pay × " + yrs + " = " + inr(p) + " ÷ 30 × 15 × " + yrs + " = " + inr(comp)];
+        if (np) lines.push("Plus one month's pay in lieu of notice: " + inr(np));
+        lines.push("Total from the employer: " + inr(total));
+        return { amount: total, lines: lines,
+          notes: ["The employer must also deposit 15 days' wages (about " + inr(rf) + ") into the worker re-skilling fund, credited to you within 45 days.", "This uses a 30-day month. Some employers and courts divide monthly pay by 26 for monthly-rated workers, which gives about " + inr(round2(p / 26 * 15 * yrs)) + ".", "In establishments with 300 or more workers, retrenchment needs prior government permission and three months' notice.", "Gratuity is separate: use the gratuity check."],
+          letter: { subject: "Retrenchment compensation — Section 70, Industrial Relations Code 2020", facts: ["I was retrenched on [date] after " + y + " years" + (m ? " and " + m + " months" : "") + " of continuous service.", "My average monthly pay was " + inr(p) + "."], ask: "Please pay " + inr(total) + " and confirm the re-skilling fund credit." } };
+      }
+    },
+    {
+      id: "lpg-accident", sector: "Accidents", regulator: "Oil companies",
+      title: "Accident from an LPG cylinder at home",
+      blurb: "₹6 lakh per death; medical costs up to ₹2 lakh each",
+      source: { name: "Public Liability Policy for Oil Industries taken by IOCL, BPCL and HPCL (Ministry of Petroleum and Natural Gas, Parliament answers and press releases)", url: "https://pib.gov.in/PressReleasePage.aspx?PRID=1983560" },
+      escalate: ESC.lpg,
+      fields: [
+        { id: "deaths", type: "number", label: "Number of people who died" },
+        { id: "injured", type: "number", label: "Number of people injured" },
+        { id: "med", type: "number", label: "Total medical bills for the injured (₹)" },
+        { id: "prop", type: "number", label: "Damage to the house and belongings (₹)" }
+      ],
+      compute: function (v) {
+        var dn = Math.max(0, Math.floor(num(v.deaths) || 0)), inj = Math.max(0, Math.floor(num(v.injured) || 0)), med = num(v.med) || 0, prop = num(v.prop) || 0;
+        if (!dn && !inj && !prop) return { error: "Enter at least one death, injury or property loss." };
+        var d = dn * 600000, m = Math.min(med, inj * 200000, 3000000), pr = Math.min(prop, 200000), tot = d + m + pr, lines = [];
+        if (dn) lines.push(dn + " death(s) × ₹6,00,000 = " + inr(d));
+        if (med) lines.push("Medical: " + inr(med) + ", limited to ₹2 lakh per injured person and ₹30 lakh per event → " + inr(m));
+        if (prop) lines.push("Property: " + inr(prop) + ", limited to ₹2 lakh per event → " + inr(pr));
+        lines.push("Total claim: " + inr(tot));
+        return { amount: tot, lines: lines,
+          notes: ["Covers accidents where LPG is the cause, at the customer's registered premises, for the customer and others present, whether or not anyone was at fault. Immediate relief of up to ₹25,000 per person may be paid.", "You pay no premium; the cover comes with every registered LPG connection.", "The distributor's own third-party insurance is separate.", "Claims above these amounts can be pursued against the distributor or oil company by proving fault."],
+          letter: { subject: "Claim under the oil industry public liability policy — LPG accident", facts: ["An LPG accident took place at my registered premises on [date]. Consumer number: [number]. Police report: [number].", "It caused " + (dn ? dn + " death(s), " : "") + (inj ? inj + " injury(ies), " : "") + "and property damage of " + inr(prop) + "."], ask: "Please forward the claim to the insurer and pay " + inr(tot) + "." } };
+      }
+    },
+    {
+      id: "speed-post", sector: "Post & courier", regulator: "India Post",
+      title: "Speed Post or registered article delayed, lost or damaged",
+      blurb: "Delay: charges refunded; loss: double charges up to ₹1,000",
+      source: { name: "Indian Post Office Rules, Rule 66B (Speed Post) and India Post's published compensation policy", url: "https://www.indiapost.gov.in/mailproducts/premiumservices" },
+      escalate: ESC.post,
+      fields: [
+        { id: "kind", type: "select", label: "What happened?", options: [{ value: "delay", label: "Speed Post delivered late" }, { value: "loss", label: "Speed Post lost, pilfered or damaged" }, { value: "reg", label: "Registered article lost or damaged" }] },
+        { id: "fee", showIf: function (v) { return v.kind !== "reg"; }, type: "number", label: "Speed Post charges paid (₹)", required: true }
+      ],
+      compute: function (v) {
+        var k = v.kind || "delay", f = num(v.fee), amt, lines;
+        if (k === "reg") { amt = 100; lines = ["Registered article: compensation up to ₹100"]; }
+        else {
+          if (!(f > 0)) return { error: "Enter the charges paid." };
+          if (k === "delay") { amt = f; lines = ["Delay: refund of the Speed Post charges = " + inr(f)]; }
+          else { amt = Math.min(2 * f, 1000); lines = ["Loss or damage: double the charges (" + inr(2 * f) + ") or ₹1,000, whichever is less = " + inr(amt)]; }
+        }
+        return { amount: amt, lines: lines,
+          notes: ["Complain within three months of booking.", "For valuable contents, the only way to recover their full value is to book as an insured article; consumer commissions generally cannot award more than these statutory amounts."],
+          letter: { subject: "Compensation for " + (k === "delay" ? "delayed" : "lost / damaged") + " postal article — Rule 66B", facts: ["I booked article number [number] on [date] at [post office].", k === "delay" ? "It was delivered after the published delivery norm." : "It was lost or arrived damaged."], ask: "Please pay compensation of " + inr(amt) + "." } };
+      }
+    },
+    {
+      id: "air-accident", sector: "Accidents", regulator: "Carriage by Air Act",
+      title: "Death or injury on a flight",
+      blurb: "Airline liable without proof of fault up to ₹20 lakh (domestic) / 151,880 SDR (international)",
+      source: { name: "Carriage by Air Act, 1972, Third Schedule, Rule 21 (151,880 SDR from 28 December 2024, S.O. 1694(E)), and the notification of 17 January 2014 applying it to domestic flights (₹20 lakh)", url: "https://egazette.gov.in/WriteReadData/2026/271524.pdf" },
+      escalate: ESC.air,
+      fields: [
+        { id: "route", type: "select", label: "Flight", options: [{ value: "dom", label: "Domestic" }, { value: "intl", label: "International" }] },
+        { id: "loss", type: "number", label: "Proven loss to the family or the passenger (₹, optional)" },
+        { id: "sdr", showIf: function (v) { return v.route === "intl"; }, type: "number", label: "Rupees per SDR today (see the RBI or IMF website)", required: true }
+      ],
+      compute: function (v) {
+        var intl = v.route === "intl", tier;
+        if (intl) { var s = num(v.sdr); if (!(s > 0)) return { error: "Enter the rupee value of one SDR." }; tier = round2(151880 * s); }
+        else tier = 2000000;
+        var loss = num(v.loss), amt = loss > 0 ? loss : tier;
+        var lines = ["First tier (airline cannot deny liability): " + (intl ? "151,880 SDR = " : "") + inr(tier)];
+        if (loss > 0) lines.push(loss > tier ? "Your proven loss " + inr(loss) + " exceeds the first tier: the excess is payable unless the airline proves it was not negligent" : "Your proven loss: " + inr(loss));
+        return { amount: amt, lines: lines,
+          notes: ["Up to the first tier the airline is liable for any accident on board or while boarding or leaving the aircraft, whatever the cause. Above it there is no upper limit: the airline escapes only by proving the damage was not caused by its negligence.", "This is compensation for proven damages, not a fixed payout; any ex gratia announced by the airline is usually counted towards it.", "Claims must be brought within two years.", intl ? "International limits are revised every five years; the current figure applies from 28 December 2024." : "The ₹20 lakh domestic figure dates from 2014 and has not been revised since, as far as we could find."],
+          letter: { subject: "Claim for compensation — Rule 17 and Rule 21, Carriage by Air Act 1972", facts: ["Passenger [name] was " + "killed / injured" + " on flight [number] on [date].", "The proven loss is " + inr(amt) + " (documents enclosed)."], ask: "Please pay compensation of " + inr(amt) + " within 30 days, and any advance payment due for immediate needs." } };
+      }
+    }
+  );
+  CONSUMER_SECTORS.push("Post & courier");
+
   /* ---------------- caveats added after the source re-check of 7 December 2026 ---------------- */
   var RECHECK = "Re-check of 7 Dec 2026: ";
   var CAVEAT = {

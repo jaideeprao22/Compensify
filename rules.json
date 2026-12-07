@@ -3,7 +3,7 @@
  "license": "MIT",
  "author": "Dr. Jaideep Rao M.",
  "verified": "2026-12-06",
- "count": 28,
+ "count": 35,
  "rules": [
   {
    "id": "failed-payment",
@@ -926,6 +926,207 @@
      "id": "last",
      "type": "date",
      "label": "Formally notified last date of admission"
+    }
+   ]
+  },
+  {
+   "id": "deposit-insurance",
+   "sector": "Banking & payments",
+   "title": "My bank failed or was put under RBI restrictions",
+   "summary": "Deposits insured up to ₹5 lakh, paid within 90 days",
+   "authority": "DICGC",
+   "source": "Deposit Insurance and Credit Guarantee Corporation Act, 1961, Sections 16 and 18A (in force 1 September 2021); cover of ₹5 lakh per depositor per bank from 4 February 2020",
+   "source_url": "https://dicgc.org.in/sites/default/files/2024-09/Claims%20FAQs_Banks_0.pdf",
+   "escalate_to": "The Deposit Insurance and Credit Guarantee Corporation, Mumbai",
+   "escalate_after_days": 90,
+   "inputs": [
+    {
+     "id": "bal",
+     "type": "number",
+     "label": "Total of all your deposits in that bank, principal plus interest, held in the same name and capacity (₹)"
+    },
+    {
+     "id": "owe",
+     "type": "number",
+     "label": "Any loan you owe the same bank (₹, optional)"
+    },
+    {
+     "id": "aid",
+     "type": "date",
+     "label": "Date the RBI restrictions (All-Inclusive Directions) started"
+    }
+   ]
+  },
+  {
+   "id": "crop-insurance",
+   "sector": "Farming",
+   "title": "Crop insurance (PMFBY) claim paid late",
+   "summary": "Insurer pays 12% a year for the delay",
+   "authority": "PMFBY",
+   "source": "Pradhan Mantri Fasal Bima Yojana — Revamped Operational Guidelines: 12% a year penal interest payable by the insurance company to farmers for delayed claims (Lok Sabha answers of 2024–25)",
+   "source_url": "https://eparlib.sansad.in/bitstream/123456789/2985398/1/AU2508_gdhK8C.pdf",
+   "escalate_to": "The District Level Grievance Redressal Committee (PMFBY)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Claim amount (₹)"
+    },
+    {
+     "id": "cutoff",
+     "type": "date",
+     "label": "Prescribed cut-off date for paying the claim (ask the bank, CSC or insurer)"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date the claim reached your account (blank if still unpaid)"
+    }
+   ]
+  },
+  {
+   "id": "cane-dues",
+   "sector": "Farming",
+   "title": "Sugar mill paid for my sugarcane late",
+   "summary": "15% a year after 14 days from delivery",
+   "authority": "Sugarcane Order",
+   "source": "Sugarcane (Control) Order, 1966, Clause 3(3) and 3(3A) — price within 14 days of delivery, then interest at 15% a year",
+   "source_url": "https://future.indiankanoon.org/doc/37174295/",
+   "escalate_to": "The Cane Commissioner of the State",
+   "escalate_after_days": 15,
+   "inputs": [
+    {
+     "id": "amount",
+     "type": "number",
+     "label": "Cane price due (₹)"
+    },
+    {
+     "id": "delivered",
+     "type": "date",
+     "label": "Date of delivery"
+    },
+    {
+     "id": "paid",
+     "type": "date",
+     "label": "Date paid (blank if still unpaid)"
+    }
+   ]
+  },
+  {
+   "id": "retrenchment",
+   "sector": "Employment",
+   "title": "I was retrenched (laid off permanently)",
+   "summary": "15 days' average pay per year + a month's notice pay",
+   "authority": "Labour law",
+   "source": "Industrial Relations Code, 2020, Section 70 (in force 21 November 2025; earlier Section 25F of the Industrial Disputes Act, 1947) and Section 83 (worker re-skilling fund)",
+   "source_url": "https://future.indiankanoon.org/doc/56456319/",
+   "escalate_to": "The Conciliation Officer, Labour Department",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "pay",
+     "type": "number",
+     "label": "Average monthly pay (basic + dearness allowance + other cash allowances) (₹)"
+    },
+    {
+     "id": "years",
+     "type": "number",
+     "label": "Completed years of continuous service"
+    },
+    {
+     "id": "months",
+     "type": "number",
+     "label": "Extra months beyond those years"
+    },
+    {
+     "id": "notice",
+     "type": "check",
+     "label": "I was not given one month's written notice"
+    }
+   ]
+  },
+  {
+   "id": "lpg-accident",
+   "sector": "Accidents",
+   "title": "Accident from an LPG cylinder at home",
+   "summary": "₹6 lakh per death; medical costs up to ₹2 lakh each",
+   "authority": "Oil companies",
+   "source": "Public Liability Policy for Oil Industries taken by IOCL, BPCL and HPCL (Ministry of Petroleum and Natural Gas, Parliament answers and press releases)",
+   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1983560",
+   "escalate_to": "The Grievance Officer of the oil marketing company (IOCL / BPCL / HPCL)",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "deaths",
+     "type": "number",
+     "label": "Number of people who died"
+    },
+    {
+     "id": "injured",
+     "type": "number",
+     "label": "Number of people injured"
+    },
+    {
+     "id": "med",
+     "type": "number",
+     "label": "Total medical bills for the injured (₹)"
+    },
+    {
+     "id": "prop",
+     "type": "number",
+     "label": "Damage to the house and belongings (₹)"
+    }
+   ]
+  },
+  {
+   "id": "speed-post",
+   "sector": "Post & courier",
+   "title": "Speed Post or registered article delayed, lost or damaged",
+   "summary": "Delay: charges refunded; loss: double charges up to ₹1,000",
+   "authority": "India Post",
+   "source": "Indian Post Office Rules, Rule 66B (Speed Post) and India Post's published compensation policy",
+   "source_url": "https://www.indiapost.gov.in/mailproducts/premiumservices",
+   "escalate_to": "The Postmaster General of the postal circle",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "What happened?"
+    },
+    {
+     "id": "fee",
+     "type": "number",
+     "label": "Speed Post charges paid (₹)"
+    }
+   ]
+  },
+  {
+   "id": "air-accident",
+   "sector": "Accidents",
+   "title": "Death or injury on a flight",
+   "summary": "Airline liable without proof of fault up to ₹20 lakh (domestic) / 151,880 SDR (international)",
+   "authority": "Carriage by Air Act",
+   "source": "Carriage by Air Act, 1972, Third Schedule, Rule 21 (151,880 SDR from 28 December 2024, S.O. 1694(E)), and the notification of 17 January 2014 applying it to domestic flights (₹20 lakh)",
+   "source_url": "https://egazette.gov.in/WriteReadData/2026/271524.pdf",
+   "escalate_to": "The Grievance Officer of the airline",
+   "escalate_after_days": 30,
+   "inputs": [
+    {
+     "id": "route",
+     "type": "select",
+     "label": "Flight"
+    },
+    {
+     "id": "loss",
+     "type": "number",
+     "label": "Proven loss to the family or the passenger (₹, optional)"
+    },
+    {
+     "id": "sdr",
+     "type": "number",
+     "label": "Rupees per SDR today (see the RBI or IMF website)"
     }
    ]
   }
