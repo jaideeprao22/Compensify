@@ -205,7 +205,17 @@ is("forum state 2000", C.consumerForum(7500000).fee === 2000 && /^State/.test(C.
 is("forum national 3000", C.consumerForum(30000000).fee === 3000 && /^National/.test(C.consumerForum(30000000).forum));
 is("consumer complaint", C.buildConsumerComplaint(rule("credit-report"), rule("credit-report").compute({ filed: "2026-10-01", resolved: "2026-11-15" }), 100000).indexOf("DISTRICT CONSUMER") > 0);
 is("consumer flag", C.isConsumer(rule("flight")) && !C.isConsumer(rule("gst-refund")));
-is("rule count", C.RULES.length === 35);
+is("rule count", C.RULES.length === 37);
+// --- v3.2
+eq("DL fuse 1h late", pw.compute({ state: "DL", ev: "fuse", area: "u", hours: "4" }).amount, 50);
+eq("DL fuse 5h late", pw.compute({ state: "DL", ev: "fuse", area: "u", hours: "8" }).amount, 100 + 300);
+eq("KL fuse rural late", pw.compute({ state: "KL", ev: "fuse", area: "r", hours: "7" }).amount, 100);
+eq("KL fuse on time", pw.compute({ state: "KL", ev: "fuse", area: "u", hours: "3" }).amount, 0);
+eq("train late full", rule("train-late").compute({ fare: "2400", late: "4", kind: "e", intime: true, none: true }).amount, 2400);
+eq("train late 3h", rule("train-late").compute({ fare: "2400", late: "3", intime: true, none: true }).amount, 0);
+eq("train late no TDR", rule("train-late").compute({ fare: "2400", late: "5", intime: false, none: true }).amount, 0);
+eq("cheque local", rule("cheque-delay").compute({ kind: "local", amount: "100000", days: "10", rate: "3" }).amount, 100000 * 0.03 * 10 / 365);
+eq("cheque abnormal", rule("cheque-delay").compute({ kind: "out", amount: "100000", days: "30", rate: "6.5", abn: true }).amount, 100000 * 0.085 * 30 / 365);
 // --- v3.1
 eq("DICGC cap", rule("deposit-insurance").compute({ bal: "800000" }).amount, 500000);
 eq("DICGC set-off", rule("deposit-insurance").compute({ bal: "300000", owe: "50000" }).amount, 250000);

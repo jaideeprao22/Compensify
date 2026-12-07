@@ -85,7 +85,7 @@
   function olabel(r, f, o) { return (((dict(r).o || {})[f.id]) || {})[o.value] || o.label; }
   var pending = null, query = "", picked = {};
   var WIZ = [
-    ["Money left my account but the payment or cash failed, or a bank transfer arrived late", ["failed-payment", "neft-delay"]],
+    ["Money left my account but the payment or cash failed, or a bank transfer or cheque arrived late", ["failed-payment", "neft-delay", "cheque-delay"]],
     ["Money was taken from my account or card by fraud", ["unauthorised-txn"]],
     ["I repaid a loan, closed a credit card, or found a mistake in my credit report", ["property-documents", "card-closure", "credit-report"]],
     ["A family member died and the bank was slow, or locker contents were lost", ["deceased-claim", "locker-loss"]],
@@ -102,7 +102,8 @@
     ["My bank collapsed or was put under RBI restrictions", ["deposit-insurance"]],
     ["I am a farmer: crop insurance or sugarcane payment came late", ["crop-insurance", "cane-dues"]],
     ["I was laid off permanently (retrenched)", ["retrenchment", "gratuity-amount"]],
-    ["A Speed Post or registered letter was late, lost or damaged", ["speed-post"]]
+    ["A Speed Post or registered letter was late, lost or damaged", ["speed-post"]],
+    ["A train ran very late, or a cheque took too long to clear", ["train-late", "cheque-delay"]]
   ];
   function wizIds() { var ids = {}, any = false; WIZ.forEach(function (w, i) { if (picked[i]) { any = true; w[1].forEach(function (id) { ids[id] = 1; }); } }); return any ? ids : null; }
   function renderWiz() {

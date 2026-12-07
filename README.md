@@ -14,6 +14,11 @@ When a bank, insurer, fund house, airline, builder or telecom company misses a d
 
 **First released: 6 December 2026** · Author: Dr. Jaideep Rao M. (ORCID [0009-0003-7421-8280](https://orcid.org/0009-0003-7421-8280))
 
+## New in version 3.2.0
+
+- **37 checks**. New: full refund when a train runs more than 3 hours late and you do not travel; interest when a bank credits a cheque late.
+- **Electricity** now covers Delhi and Kerala as well as Telangana, Andhra Pradesh and Maharashtra.
+
 ## New in version 3.1.0
 
 - **35 checks** (was 28). New: bank failure (deposit insurance), crop insurance paid late, sugarcane dues paid late, retrenchment, LPG cylinder accidents, Speed Post and registered post, and death or injury on a flight.
