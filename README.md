@@ -3,6 +3,7 @@
 **India's first open-source, cross-sector compensation checker with an MIT License**
 
 [![MIT License](https://img.shields.io/badge/License-MIT-gold.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24946907.svg)](https://doi.org/10.5281/zenodo.24946907)
 
 **Live: [compensify.jaideeprao.com](https://compensify.jaideeprao.com/)**
 
@@ -84,3 +85,9 @@ Compensify gives information, not legal advice. Rules change; always read the li
 ## License
 
 MIT License © 2026 Dr. Jaideep Rao M. — see [LICENSE](LICENSE).
+
+## Cite
+
+Rao M., Jaideep. *Compensify: India's first open-source, cross-sector compensation checker* (v3.2.0). Zenodo. https://doi.org/10.5281/zenodo.24946908
+
+All versions: https://doi.org/10.5281/zenodo.24946907
